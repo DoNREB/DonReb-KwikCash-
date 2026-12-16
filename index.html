@@ -3,51 +3,101 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DonReb KwikCash</title>
+<title>DonReb KwikCash - Loan Calculator</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f2f2f7;padding:16px}
 .card{background:#fff;border-radius:16px;padding:20px;max-width:480px;margin:auto;box-shadow:0 4px 20px rgba(0,0,0,.08)}
-.header{display:flex;align-items:center;gap:12px}
-.logo{width:60px;height:60px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px}
-h1{margin:0;font-size:22px}
-p.sub{margin:2px 0 0;color:#666;font-size:13px}
+h1{text-align:center;color:#111;margin:0 0 4px;font-size:22px}
+p.sub{text-align:center;color:#666;margin:0 0 16px;font-size:13px}
 label{font-size:13px;font-weight:bold;display:block;margin:14px 0 6px}
 input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px}
 button{width:100%;padding:14px;background:#111;color:#fff;border:0;border-radius:12px;font-size:16px;font-weight:bold;margin-top:16px}
-.note{background:#e8f8e8;border:1px solid #b6e6b6;border-radius:10px;padding:12px;margin-top:14px;font-size:13px;line-height:1.6}
-.note b{color:#0a7a2e}
 .result{background:#f7f7f7;border-radius:12px;padding:14px;margin-top:16px;font-size:14px;line-height:1.7}
 .red{color:#d00;font-weight:bold}
 .green{color:#0a7a2e;font-weight:bold}
 .orange{color:#e67e00;font-weight:bold}
-.lock{font-size:12px;color:#888;text-align:center;margin-top:8px}
 </style>
 </head>
 <body>
 <div class="card">
-<div class="header">
-<div class="logo">💰</div>
-<div><h1>DonReb KwikCash</h1><p class="sub">Loan Calculator</p></div>
-</div>
-
+<h1>💰 DonReb KwikCash</h1>
+<p class="sub">Fast Loan Calculator</p>
 <label>Borrower Name</label>
 <input id="name" placeholder="Full name">
-
-<label>Phone Number</label>
-<input id="phone" placeholder="09XX-XXX-XXXX">
-
-<label>Valid ID</label>
-<input id="validId" placeholder="e.g. National ID / Driver's License">
-
+<label>Loan Amount (₱)</label>
+<input id="amount" type="number" value="5000">
+<label>Interest Rate (%)</label>
+<input id="rate" type="number" value="6">
+<div id="ruleMsg" style="font-size:13px;margin-top:6px"></div>
 <label>Payday Schedule</label>
 <select id="payday" onchange="applyRule()">
 <option value="weekly">Every 7th - 1x per Week - Weekly</option>
 <option value="biweekly">Every 15th & 30th - 2x per Month - Bi-Weekly</option>
 <option value="monthly" selected>Every 15th - 1x per Month - Monthly</option>
 </select>
-
-<label>Loan Amount (₱)</label>
-<input id="amount" type="number" value="5000">
-
-<label>Interest
+<label>Number of Payments</label>
+<input id="terms" type="number" value="4">
+<label>Days Late (0 if on time)</label>
+<input id="daysLate" type="number" value="0">
+<div style="font-size:12px;color:#666;margin-top:4px">Rule: More than 2 days late = +3% Late Charge</div>
+<button onclick="calc()">Calculate Loan</button>
+<div class="result" id="out">Enter details and tap Calculate.</div>
+</div>
+<script>
+function applyRule(){
+  var p=document.getElementById('payday').value;
+  var r=document.getElementById('rate');
+  var m=document.getElementById('ruleMsg');
+  if(p==='monthly'){
+    r.value=7;
+    r.readOnly=true;
+    r.style.background='#ffecec';
+    m.innerHTML='<span class="red">Monthly Rule Applied - Rate automatically set to 7%</span>';
+  } else if(p==='biweekly'){
+    r.value=6;
+    r.readOnly=false;
+    r.style.background='#fff';
+    m.innerHTML='<span class="green">Bi-Weekly Default - Rate set to 6% (you can change it)</span>';
+  } else {
+    r.value=6;
+    r.readOnly=false;
+    r.style.background='#fff';
+    m.innerHTML='<span class="green">Weekly Default - Rate set to 6% (you can change it)</span>';
+  }
+}
+function calc(){
+  var amt=parseFloat(document.getElementById('amount').value)||0;
+  var rate=parseFloat(document.getElementById('rate').value)||0;
+  var terms=parseInt(document.getElementById('terms').value)||1;
+  var pay=document.getElementById('payday').value;
+  var daysLate=parseInt(document.getElementById('daysLate').value)||0;
+  var name=document.getElementById('name').value||'Borrower';
+  var interest=amt*(rate/100)*terms;
+  var total=amt+interest;
+  var per=total/terms;
+  var lateFee=0;
+  var lateMsg='';
+  if(daysLate>2){
+    lateFee=amt*0.03;
+    lateMsg='<span class="orange">⚠️ Late Charge (3%): ₱'+lateFee.toLocaleString()+' - '+daysLate+' days late (over 2 days)</span><br>';
+    total=total+lateFee;
+    per=total/terms;
+  } else {
+    lateMsg='<span class="green">✅ No Late Charge - '+daysLate+' days late</span><br>';
+  }
+  var label=pay==='monthly'?'Monthly':pay==='biweekly'?'Bi-Weekly':'Weekly';
+  document.getElementById('out').innerHTML=
+  '<b>Borrower:</b> '+name+'<br>'+
+  '<b>Schedule:</b> '+label+'<br>'+
+  '<b>Principal:</b> ₱'+amt.toLocaleString()+'<br>'+
+  '<b>Rate:</b> '+rate+'%<br>'+
+  '<b>Interest:</b> ₱'+interest.toLocaleString()+'<br>'+
+  lateMsg+
+  '<b>Total to Pay:</b> ₱'+total.toLocaleString()+'<br>'+
+  '<span class="green"><b>Payment per '+label+': ₱'+per.toLocaleString()+'</b></span>';
+}
+applyRule();
+</script>
+</body>
+</html>
