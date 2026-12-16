@@ -84,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <label>Interest Rate % / MONTH - LENDER ONLY</label><input id="rate" type="number" value="6" oninput="calc()">
 <p id="rateHint" style="color:red;font-weight:bold">Locked</p>
 <label>Payday Schedule</label>
-<select id="payday" onchange="calc()">
+<select id="payday" onchange="applyPaymentRule();calc()">
 <option value="15th30th" selected>15th and End of Month - 2x per Month</option>
 <option value="15th">Every 15th - 1x per Month</option>
 <option value="end">End of Month - 1x per Month</option>
@@ -93,8 +93,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 </select>
 <label>Interest Type</label>
 <select id="itype" onchange="calc()"><option value="simple" selected>Simple Interest</option><option value="amortized">Amortized</option></select>
-<label>Late Fee % per Month</label><input id="lateFee" type="number" value="3">
-<label>Days Late</label><input id="daysLate" type="number" value="0">
+<label>Late Fee % per Month - Auto 3% if >2 Days Late</label><input id="lateFee" type="number" value="3">
+<label>Days Late</label><input id="daysLate" type="number" value="0" oninput="applyPaymentRule();calc()">
+<p id="lateHint" style="color:#d32f2f;font-weight:bold">No Late Fee - 0 Days Late</p>
 <br><br>
 <button class="btn-calc" onclick="calc()">CALCULATE NOW</button>
 </div>
@@ -103,7 +104,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <b id="payEach">Pay Each Payday: P0</b><br>
 <span id="totalPay"></span><br>
 <span id="totalInt"></span><br>
-<span id="totalRepay"></span>
+<span id="totalRepay"></span><br>
+<span id="lateInfo" style="color:#d32f2f;font-weight:bold"></span>
 </div>
 
 <div class="card">
@@ -142,7 +144,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <p><b>3. DURATION:</b> <b><span id="cMonths">0</span> months</b>, Payday: <b><span id="cPayday">-</span></b></p>
 <p><b>4. PAYMENT:</b> <b>P <span id="cPayEach">0</span> every payday</b>, for <b><span id="cTotalPaydays">0</span> paydays</b></p>
 <p><b>5. TOTAL TO REPAY:</b> <b>P <span id="cTotal">0</span></b> (Interest P <span id="cInterest">0</span>)</p>
-<p><b>6. LATE FEE:</b> <b><span id="cLate">0</span>% per month</b> if late</p>
+<p><b>6. LATE FEE:</b> <b><span id="cLate">0</span>% per month</b> if late <span id="cLateInfo"></span></p>
 <p><b>7. TERMS:</b><br><span id="cExtra">-</span></p>
 <p><b>PAYMENT SCHEDULE:</b><br><span id="cSchedule">-</span></p>
 <div class="sig"><div>LENDER<br><br><b><span id="cLenderSign">-</span></b><br>Signature</div><div>BORROWER<br><br><b><span id="cBorrowerSign">-</span></b><br>Signature</div></div>
@@ -153,7 +155,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <script>
 var LENDER_PIN="1027";
 var role='lender', isUnlocked=false;
-var lastCalc={amt:0,months:0,rate:0,pay:0,total:0,tint:0,totalPayments:0,lateFee:0,scheduleHTML:""};
+var lastCalc={amt:0,months:0,rate:0,pay:0,total:0,tint:0,totalPayments:0,lateFee:0,daysLate:0,lateAmt:0,scheduleHTML:""};
 var logoData="";
 function loadLogo(){
   try{ logoData=localStorage.getItem('donreb_logo')||""; }catch(e){ logoData=""; }
@@ -188,6 +190,7 @@ function applyLock(){
   pdfBtn.innerText=canSave?'SAVE CONTRACT TO PDF - TAP TO OPEN PDF':'SAVE CONTRACT TO PDF - LENDER ONLY';
   document.getElementById('pdfHint').innerText=canSave?'Unlocked - You (Lender) can Save PDF now':'Locked - Lender PIN required to Save PDF';
   document.getElementById('pdfHint').style.color=canSave?'green':'red';
+  applyPaymentRule();
 }
 function unlockRate(){var pin=document.getElementById('pinInput').value;if(pin===LENDER_PIN){isUnlocked=true;applyLock();alert('Unlocked!');}else{alert('Wrong PIN! Please try again.');}}
 function fmt(n){return n.toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -215,13 +218,45 @@ function updateContract(){
   var ds=d?new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}):new Date().toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'});
   document.getElementById('cDate').innerText=ds; document.getElementById('cDate2').innerText=ds;
 }
+// === YOUR RULE ===
+function applyPaymentRule(){
+  var payday=document.getElementById('payday').value;
+  var rateInput=document.getElementById('rate');
+  var daysLate=parseInt(document.getElementById('daysLate').value)||0;
+  // 1. Interest Rate Rule
+  if(payday==='15th' || payday==='end'){
+    rateInput.value=7; // Monthly - once a month only
+    document.getElementById('rateHint').innerText='Monthly (1x) - 7% Auto - Cannot be edited by Borrower';
+  } else {
+    // Weekly, Bi-weekly, 15th+End (2x) = 6% default
+    rateInput.value=6;
+    document.getElementById('rateHint').innerText='Bi-weekly / Weekly / 2x per Month - 6% Auto - Cannot be edited by Borrower';
+  }
+  // 2. Late Fee Rule - 3% only if >2 days late
+  var lateFeeInput=document.getElementById('lateFee');
+  if(daysLate>2){
+    lateFeeInput.value=3;
+    document.getElementById('lateHint').innerText='Late! '+daysLate+' days late - 3% Late Fee APPLIED';
+    document.getElementById('lateHint').style.color='#d32f2f';
+  } else {
+    document.getElementById('lateHint').innerText='No Late Fee - '+daysLate+' Days Late (Grace: 2 days)';
+    document.getElementById('lateHint').style.color='green';
+  }
+  // Keep Borrower locked
+  var locked=(role=='borrower')||(role=='lender'&&!isUnlocked);
+  rateInput.disabled=locked;
+  lateFeeInput.disabled=locked;
+}
+function applyMonthlyRule(){ applyPaymentRule(); }
 function calc(){
+  applyPaymentRule();
   var amt=parseFloat(document.getElementById('amount').value)||0;
   var months=parseInt(document.getElementById('months').value)||0;
   var monthlyRate=parseFloat(document.getElementById('rate').value)||0;
   var payday=document.getElementById('payday').value;
   var itype=document.getElementById('itype').value;
   var lateFee=parseFloat(document.getElementById('lateFee').value)||0;
+  var daysLate=parseInt(document.getElementById('daysLate').value)||0;
   var totalPayments=payday=='15th30th'?months*2:payday=='weekly'?Math.floor(months*4.333):payday=='biweekly'?Math.floor(months*2.166):months;
   var paymentsPerMonth=payday=='15th30th'?2:payday=='weekly'?4.333:payday=='biweekly'?2.166:1;
   var pRate=(monthlyRate/100)/paymentsPerMonth;
@@ -231,10 +266,14 @@ function calc(){
     else{var ti=amt*(monthlyRate/100)*months; pay=(amt+ti)/totalPayments;}
   }
   var total=pay*totalPayments; var tint=total-amt;
+  // Late Fee only if >2 days late
+  var lateAmt=0;
+  if(daysLate>2){ lateAmt=amt*(lateFee/100); total+=lateAmt; }
   document.getElementById('payEach').innerText='Pay Each Payday: P '+fmt(pay);
   document.getElementById('totalPay').innerText='Total Paydays: '+totalPayments+' | Rate: '+monthlyRate+'% per MONTH';
   document.getElementById('totalInt').innerText='Total Interest: P '+fmt(tint);
   document.getElementById('totalRepay').innerText='Total to Repay: P '+fmt(total);
+  document.getElementById('lateInfo').innerText=daysLate>2?'Late Fee (3%): P '+fmt(lateAmt)+' - '+daysLate+' days late':'No Late Fee (Grace 2 days)';
   document.getElementById('cAmount').innerText=fmt(amt);
   document.getElementById('cRate').innerText=monthlyRate;
   document.getElementById('cMonths').innerText=months;
@@ -244,6 +283,7 @@ function calc(){
   document.getElementById('cTotal').innerText=fmt(total);
   document.getElementById('cInterest').innerText=fmt(tint);
   document.getElementById('cLate').innerText=lateFee;
+  document.getElementById('cLateInfo').innerText=daysLate>2?' (Applied: P '+fmt(lateAmt)+')':' (Not applied - within 2 days grace)';
   document.getElementById('cItype').innerText=itype=='simple'?'Simple Interest':'Amortized';
   var html=''; var bal=amt; var d=new Date(); var dates15th30th=getDates(totalPayments,payday); var schedText='';
   for(var i=1;i<=totalPayments;i++){
@@ -263,7 +303,7 @@ function calc(){
   }
   document.getElementById('schedule').innerHTML=html;
   document.getElementById('cSchedule').innerHTML=schedText||'-';
-  lastCalc={amt:amt,months:months,rate:monthlyRate,pay:pay,total:total,tint:tint,totalPayments:totalPayments,lateFee:lateFee,payday:payday,itype:itype,schedText:schedText};
+  lastCalc={amt:amt,months:months,rate:monthlyRate,pay:pay,total:total,tint:tint,totalPayments:totalPayments,lateFee:lateFee,daysLate:daysLate,lateAmt:lateAmt,payday:payday,itype:itype,schedText:schedText};
   updateContract();
 }
 function savePDF(){
@@ -291,8 +331,8 @@ function savePDF(){
   html+='<p><b>2. INTEREST:</b> <b>'+c.rate+'% per MONTH</b>, '+(c.itype=='simple'?'Simple Interest':'Amortized')+'</p>';
   html+='<p><b>3. DURATION:</b> <b>'+c.months+' months</b>, Payday: <b>'+esc(paydayText(c.payday))+'</b></p>';
   html+='<p><b>4. PAYMENT:</b> Borrower will pay <b>P '+fmt(c.pay)+' every payday</b>, for <b>'+c.totalPayments+' paydays</b></p>';
-  html+='<p><b>5. TOTAL TO REPAY:</b> <b>P '+fmt(c.total)+'</b> (Interest P '+fmt(c.tint)+')</p>';
-  html+='<p><b>6. LATE FEE:</b> <b>'+c.lateFee+'% per month</b> if late</p>';
+  html+='<p><b>5. TOTAL TO REPAY:</b> <b>P '+fmt(c.total)+'</b> (Interest P '+fmt(c.tint)+')'+(c.daysLate>2?' + Late Fee P '+fmt(c.lateAmt):'')+'</p>';
+  html+='<p><b>6. LATE FEE:</b> <b>'+c.lateFee+'% per month</b> if late'+(c.daysLate>2?' - Applied: '+c.daysLate+' days late':' - Not applied, within 2 days grace')+'</p>';
   html+='<p><b>7. TERMS:</b><br>'+esc(extra)+'</p>';
   html+='<p><b>PAYMENT SCHEDULE:</b><br>'+c.schedText+'</p>';
   html+='<p>Borrower promises to pay the full amount on the agreed dates. If Borrower fails to pay, Lender has the right to demand full payment.</p>';
@@ -305,7 +345,7 @@ function savePDF(){
 }
 document.getElementById('contractDate').value=new Date().toISOString().slice(0,10);
 loadLogo();
-setRole('lender'); calc();
+setRole('lender'); applyPaymentRule(); calc();
 </script>
 </body>
 </html>
