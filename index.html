@@ -29,6 +29,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 .logo-header .brand{font-size:32px;font-weight:900;color:#0a4d2e;line-height:1}
 .logo-header .brand span{color:#d4a017}
 .logo-header small{color:#666;letter-spacing:2px}
+.rulebox{background:#e8f5e9;border:1px solid #00a86b;border-radius:12px;padding:10px;font-size:13px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -83,11 +84,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <label>Months - Contract Duration</label><input id="months" type="number" value="4" oninput="calc()">
 <label>Interest Rate % / MONTH - LENDER ONLY</label><input id="rate" type="number" value="6" oninput="calc()">
 <p id="rateHint" style="color:red;font-weight:bold">Locked</p>
+<div class="rulebox"><b>NEW RULE:</b> If Payday = Monthly (Once a Month Only - Every 15th OR End of Month), Interest Rate automatically becomes <b>7%</b>. If Payday = 15th & End of Month (2x), Weekly, or Every 2 Weeks, Rate = <b>6%</b>.</div>
 <label>Payday Schedule</label>
-<select id="payday" onchange="calc()">
+<select id="payday" onchange="onPaydayChange()">
 <option value="15th30th" selected>15th and End of Month - 2x per Month</option>
-<option value="15th">Every 15th - 1x per Month</option>
-<option value="end">End of Month - 1x per Month</option>
+<option value="15th">Every 15th - 1x per Month - Monthly</option>
+<option value="end">End of Month - 1x per Month - Monthly</option>
 <option value="weekly">Weekly</option>
 <option value="biweekly">Every 2 Weeks</option>
 </select>
@@ -112,7 +114,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <label>Lender Address</label><textarea id="lAddress" oninput="updateContract()">Sharm El Sheikh / Philippines</textarea>
 <label>Lender Phone</label><input id="lPhone" placeholder="09..." oninput="updateContract()">
 <label>Contract Date</label><input id="contractDate" type="date" oninput="updateContract()">
-<label>Additional Terms</label><textarea id="extraTerms" oninput="updateContract()">Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
+<label>Additional Terms</label><textarea id="extraTerms" oninput="updateContract()">Borrower agrees to pay on time. Late payment will have late fee as agreed. RULE: Monthly payment (once a month only) - Interest Rate is 7% per month.</textarea>
 </div>
 
 <div class="card">
@@ -197,7 +199,7 @@ function getDates(count,payday){
     for(var i=0;i<count;i++){var d; if(is15){d=new Date(yy,mm,15); is15=false;} else{d=new Date(yy,mm+1,0); is15=true; mm++; if(mm>11){mm=0;yy++;}} dates.push(d);}
   } return dates;
 }
-function paydayText(v){if(v=='15th30th')return '15th and End of Month - 2x per Month'; if(v=='15th')return 'Every 15th'; if(v=='end')return 'End of Month'; if(v=='weekly')return 'Weekly'; return 'Every 2 Weeks';}
+function paydayText(v){if(v=='15th30th')return '15th and End of Month - 2x per Month'; if(v=='15th')return 'Every 15th - 1x per Month - Monthly'; if(v=='end')return 'End of Month - 1x per Month - Monthly'; if(v=='weekly')return 'Weekly'; return 'Every 2 Weeks';}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function getIDDisplay(){var t=document.getElementById('bIDType').value; var n=document.getElementById('bID').value||'-'; return t+' - '+n;}
 function updateContract(){
@@ -214,6 +216,20 @@ function updateContract(){
   var d=document.getElementById('contractDate').value;
   var ds=d?new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}):new Date().toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'});
   document.getElementById('cDate').innerText=ds; document.getElementById('cDate2').innerText=ds;
+}
+// NEW RULE: Monthly (1x/month) = 7%, Others = 6%
+function onPaydayChange(){
+  var payday=document.getElementById('payday').value;
+  var rateEl=document.getElementById('rate');
+  if(payday=='15th' || payday=='end'){
+    rateEl.value=7;
+    document.getElementById('rateHint').innerText='Monthly Rule Applied - Rate automatically set to 7%';
+  } else {
+    rateEl.value=6;
+    document.getElementById('rateHint').innerText='Standard Rate - 6% (15th & End, Weekly, Biweekly)';
+  }
+  // Re-apply lock text after a moment - if locked, keep hint about rule
+  calc();
 }
 function calc(){
   var amt=parseFloat(document.getElementById('amount').value)||0;
