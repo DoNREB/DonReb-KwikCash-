@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DonReb KwikCash - Loan Calculator</title>
+<title>DonReb KwikCash - Loan Forms</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f2f2f7;padding:14px}
@@ -85,11 +85,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <p id="rateHint" style="color:red;font-weight:bold">Locked</p>
 <label>Payday Schedule</label>
 <select id="payday" onchange="applyPaymentRule();calc()">
-<option value="15th30th" selected>15th and End of Month - 2x per Month</option>
-<option value="15th">Every 15th - 1x per Month</option>
-<option value="end">End of Month - 1x per Month</option>
-<option value="weekly">Weekly</option>
-<option value="biweekly">Every 2 Weeks</option>
+  <option value="15th30th" selected>15th and 30th - 2x per Month</option>
+  <option value="end">Every 30th - 1x per Month</option>
+  <option value="weekly">Weekly</option>
 </select>
 <label>Interest Type</label>
 <select id="itype" onchange="calc()"><option value="simple" selected>Simple Interest</option><option value="amortized">Amortized</option></select>
@@ -99,7 +97,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <br><br>
 <button class="btn-calc" onclick="calc()">CALCULATE NOW</button>
 </div>
-
 <div class="card result">
 <b id="payEach">Pay Each Payday: P0</b><br>
 <span id="totalPay"></span><br>
@@ -107,7 +104,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <span id="totalRepay"></span><br>
 <span id="lateInfo" style="color:#d32f2f;font-weight:bold"></span>
 </div>
-
 <div class="card">
 <b>Lender Details</b>
 <label>Lender Full Name</label><input id="lName" value="Don Rebato" oninput="updateContract()">
