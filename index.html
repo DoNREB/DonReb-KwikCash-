@@ -112,15 +112,28 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <span id="lateInfo" style="color:#d32f2f;font-weight:bold"></span>
 </div>
 
-<div class="card">
-<b>Lender Details</b>
-<label>Lender Full Name</label><input id="lName" value="Eva R. Lopez" oninput="updateContract()">
+
+<div class="card" id="lenderDetailsCard">
+<b>Lender Details - LENDER ONLY</b>
+
+<label>Lender Full Name</label>
+<input id="lName" value="Eva Lopez" oninput="updateContract()" disabled>
+
 <label>Lender Address</label>
-<textarea id="lAddress" oninput="updateContract()">Blk. 9 - Lot 30 Carmel Village Phase 2, Brgy Barandal, Calamba City, Laguna, 4027</textarea>
-<label>Lender Phone</label><input id="lPhone" placeholder="09..." oninput="updateContract()">
-<label>Contract Date</label><input id="contractDate" type="date" oninput="updateContract()">
+<textarea id="lAddress" oninput="updateContract()" disabled>Blk. 9 - Lot 30 Carmel Village Phase 2, Brgy Barandal, Calamba City, Laguna, 4027</textarea>
+
+<label>Lender Phone</label>
+<input id="lPhone" value="0997" oninput="updateContract()" disabled>
+
+<label>Contract Date</label>
+<input id="contractDate" type="date" oninput="updateContract()" disabled>
+
 <label>Additional Terms</label>
-<textarea id="extraTerms" oninput="updateContract()">Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
+<textarea id="extraTerms" oninput="updateContract()" disabled>Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
+
+<p id="lenderEditHint" style="color:red;font-weight:bold">
+LOCKED - LENDER PIN REQUIRED
+</p>
 </div>
 
 <div class="card">
