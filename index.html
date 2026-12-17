@@ -112,16 +112,64 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 <span id="lateInfo" style="color:#d32f2f;font-weight:bold"></span>
 </div>
 
-<div class="card">
-<b>Lender Details</b>
-<label>Lender Full Name</label><input id="lName" value="Eva R. Lopez" oninput="updateContract()">
-<label>Lender Address</label>
-<textarea id="lAddress" oninput="updateContract()">Blk. 9 - Lot 30 Carmel Village Phase 2, Brgy Barandal, Calamba City, Laguna, 4027</textarea>
-<label>Lender Phone</label><input id="lPhone" placeholder="09..." oninput="updateContract()">
-<label>Contract Date</label><input id="contractDate" type="date" oninput="updateContract()">
-<label>Additional Terms</label>
-<textarea id="extraTerms" oninput="updateContract()">Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
-</div>
+
+function applyLock(){
+  var locked = (role === 'borrower') ||
+               (role === 'lender' && !isUnlocked);
+
+  // Interest rate and late fee
+  document.getElementById('rate').disabled = locked;
+  document.getElementById('lateFee').disabled = locked;
+
+  // LOCK ALL LENDER DETAILS
+  var lenderFields = [
+    'lName',
+    'lAddress',
+    'lPhone',
+    'contractDate',
+    'extraTerms'
+  ];
+
+  lenderFields.forEach(function(id){
+    document.getElementById(id).disabled = locked;
+  });
+
+  document.getElementById('lenderEditHint').innerText =
+    locked
+    ? 'LOCKED - ONLY LENDER WITH PIN CAN EDIT'
+    : 'UNLOCKED - LENDER CAN EDIT DETAILS';
+
+  document.getElementById('lenderEditHint').style.color =
+    locked ? 'red' : 'green';
+
+  document.getElementById('rateHint').innerText =
+    locked ? 'Locked' : 'Unlocked - Lender can edit now';
+
+  document.getElementById('lockMsg').innerText =
+    locked
+    ? 'Interest Rate is LOCKED - PDF is LOCKED'
+    : 'Unlocked - You can edit Rate and Save PDF';
+
+  var canSave = (role === 'lender' && isUnlocked);
+
+  var pdfBtn = document.getElementById('pdfBtn');
+  pdfBtn.disabled = !canSave;
+
+  pdfBtn.innerText = canSave
+    ? 'SAVE CONTRACT TO PDF - TAP TO OPEN PDF'
+    : 'SAVE CONTRACT TO PDF - LENDER ONLY';
+
+  document.getElementById('pdfHint').innerText =
+    canSave
+    ? 'Unlocked - You (Lender) can Save PDF now'
+    : 'Locked - Lender PIN required to Save PDF';
+
+  document.getElementById('pdfHint').style.color =
+    canSave ? 'green' : 'red';
+
+  applyPaymentRule();
+}
+
 
 <div class="card">
 <b>Contract Preview - Check here BEFORE saving PDF</b>
