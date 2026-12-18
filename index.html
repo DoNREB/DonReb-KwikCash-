@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,14 +6,15 @@
 <title>DonReb KwikCash - Loan Calculator</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f2f2f7;padding:14px}
+body{margin:0;background:#f2f2f7;padding:14px;color:#111}
 .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px}
 label{font-size:13px;font-weight:bold;display:block;margin:12px 0 4px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px}
-textarea{height:70px}
-input:disabled,select:disabled{background:#eee;color:#888;opacity:1}
-.row{display:flex;gap:8px}.row>*{flex:1}
-button{width:100%;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:bold}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px;background:#fff;color:#111}
+textarea{height:70px;resize:vertical}
+input:disabled,select:disabled,textarea:disabled{background:#eee!important;color:#777!important;opacity:1;cursor:not-allowed}
+.row{display:flex;gap:8px;align-items:stretch}.row>*{flex:1;min-width:0}
+button{width:100%;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.65}
 .btn-gold{background:#ffaa00;color:#000}.btn-calc{background:#00a86b;color:#fff;font-size:18px;padding:16px}.btn-pdf{background:#d32f2f;color:#fff;font-size:17px;padding:16px}.btn-pdf:disabled{background:#ccc;color:#888}
 .chip{padding:10px;border-radius:20px;border:1px solid #6200ee;background:#fff;color:#6200ee}
 .chip.active{background:#6200ee;color:#fff}
@@ -22,7 +22,7 @@ button{width:100%;padding:13px;border:0;border-radius:12px;font-size:15px;font-w
 .result b{font-size:22px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;border-bottom:1px solid #eee;text-align:left}
 .lockbox{background:#fff3cd;border:1px solid #ffcc00;border-radius:12px;padding:12px;margin-top:12px}
-.contract{border:2px solid #000;padding:16px;line-height:1.7;font-size:14px}
+.contract{border:2px solid #000;padding:16px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
 .contract h2{text-align:center;margin:0 0 10px}
 .contract .sig{margin-top:30px;display:flex;gap:20px}.contract .sig div{flex:1;border-top:1px solid #000;padding-top:5px;text-align:center}
 .logo-header{text-align:center;padding:10px 0}
@@ -30,535 +30,557 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 .logo-header .brand{font-size:32px;font-weight:900;color:#0a4d2e;line-height:1}
 .logo-header .brand span{color:#d4a017}
 .logo-header small{color:#666;letter-spacing:2px}
+.hint{font-size:12px;color:#666;line-height:1.5}
+.section-title{font-weight:bold}
+@media print{body{background:#fff;padding:0}.card{box-shadow:none}}
 </style>
 </head>
 <body>
 
 <div class="card" style="text-align:center">
-<div class="logo-header">
-<img id="appLogo" src="" style="display:none">
-<div id="brandText" class="brand">DonReb <span>KwikCash</span></div>
-<small>FAST • EASY • TRUSTED LENDING</small>
-</div>
-<label style="text-align:left">Company Logo - Upload Once, Auto-Saved for All Contracts</label>
-<input type="file" id="logoUpload" accept="image/*" onchange="uploadLogo(event)">
-<p style="font-size:12px;color:#666;text-align:left">Upload your DonReb KwikCash logo here once. It will automatically appear on the header of every contract and PDF.</p>
+  <div class="logo-header">
+    <img id="appLogo" src="" alt="Company logo" style="display:none">
+    <div id="brandText" class="brand">DonReb <span>KwikCash</span></div>
+    <small>FAST • EASY • TRUSTED LENDING</small>
+  </div>
+  <label style="text-align:left">Company Logo - Upload Once, Auto-Saved on This Device</label>
+  <input type="file" id="logoUpload" accept="image/*">
+  <p class="hint" style="text-align:left">Upload your DonReb KwikCash logo. It will appear in the calculator and contract PDF on this device/browser.</p>
 </div>
 
 <h1 style="text-align:center">Loan Calculator</h1>
-<p style="font-size:12px;color:#666;text-align:center">Monthly Interest Only - Lender Protected</p>
+<p class="hint" style="text-align:center">Monthly Interest Only - Lender Protected</p>
 
 <div class="card">
-<b>Who are you?</b>
-<div class="row" style="margin-top:8px">
-<button class="chip" id="btnBorrower" onclick="setRole('borrower')">I'm Borrower</button>
-<button class="chip active" id="btnLender" onclick="setRole('lender')">I'm Lender</button>
-</div>
-<div id="lenderBox" class="lockbox">
-<b>Lender PIN to Edit Rate and Save PDF</b><br><small>For Lender use only. Do not share this PIN.</small>
-<div class="row" style="margin-top:8px">
-<input id="pinInput" type="password" placeholder="Enter Lender PIN">
-<button class="btn-gold" onclick="unlockRate()">Unlock</button>
-</div>
-<p id="lockMsg" style="color:red;font-weight:bold">Interest Rate is LOCKED - PDF is LOCKED</p>
-</div>
-<div id="borrowerBox" class="lockbox" style="display:none;background:#e8f5e9">Borrower View - Interest Rate is locked. Only the Lender can edit the rate and save the PDF contract.</div>
+  <b>Who are you?</b>
+  <div class="row" style="margin-top:8px">
+    <button type="button" class="chip active" id="btnBorrower">I'm Borrower</button>
+    <button type="button" class="chip" id="btnLender">I'm Lender</button>
+  </div>
+
+  <div id="lenderBox" class="lockbox" style="display:none">
+    <b>Lender PIN to Edit Lender Details, Rate and Save PDF</b><br>
+    <small>For lender use only. Do not share this PIN.</small>
+    <div class="row" style="margin-top:8px">
+      <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter Lender PIN" autocomplete="off">
+      <button type="button" class="btn-gold" id="unlockBtn">Unlock</button>
+    </div>
+    <p id="lockMsg" style="color:red;font-weight:bold;margin-bottom:0">LOCKED - Lender PIN required</p>
+  </div>
+
+  <div id="borrowerBox" class="lockbox" style="background:#e8f5e9">
+    Borrower View - Lender details are visible for reference but cannot be edited. Only the lender can unlock lender-only fields and save the PDF.
+  </div>
 </div>
 
 <div class="card">
-<b>Borrower Details - Editable</b>
-<label>Borrower Full Name</label><input id="bName" value="Juan Dela Cruz" oninput="updateContract()">
-<label>Borrower Address</label><textarea id="bAddress" oninput="updateContract()">Barangay, City, Philippines</textarea>
-<label>Valid ID Type - Select One</label>
-<select id="bIDType" oninput="updateContract()">
-<option value="UMID" selected>UMID</option>
-<option value="PRC ID">PRC ID</option>
-<option value="PASSPORT">PASSPORT</option>
-<option value="Driver's License">Driver's License</option>
-<option value="National ID">National ID</option>
-<option value="MARINA SID">MARINA SID</option>
-</select>
-<label>Valid ID Number</label><input id="bID" placeholder="Enter ID Number" oninput="updateContract()">
-<label>Borrower Phone / Messenger</label><input id="bPhone" placeholder="0917..." oninput="updateContract()">
-<label>Loan Amount PHP</label><input id="amount" type="number" value="5000" oninput="calc()">
-<label>Months - Contract Duration</label><input id="months" type="number" value="4" oninput="calc()">
-<label>Interest Rate % / MONTH - LENDER ONLY</label><input id="rate" type="number" value="6" oninput="calc()">
-<p id="rateHint" style="color:red;font-weight:bold">Locked</p>
-<label>Payday Schedule</label>
-<select id="payday" onchange="applyPaymentRule();calc()">
-<option value="15th30th" selected>15th and 30th - 2x per Month</option>
-<option value="end">Every 30th - 1x per Month</option>
-<option value="weekly">Weekly</option>
-</select>
-<label>Interest Type</label>
-<select id="itype" onchange="calc()">
-<option value="simple" selected>Simple Interest</option>
-<option value="amortized">Amortized</option>
-</select>
-<label>Late Fee % per Month - Auto 3% if >2 Days Late</label>
-<input id="lateFee" type="number" value="3">
-<label>Days Late - LENDER ONLY</label>
-<input id="daysLate" type="number" value="0" oninput="applyPaymentRule();calc()">
-<p id="lateHint" style="color:#d32f2f;font-weight:bold">No Late Fee - 0 Days Late</p>
-<br><br>
-<button class="btn-calc" onclick="calc()">CALCULATE NOW</button>
+  <b>Borrower Details - Editable</b>
+  <label>Borrower Full Name</label><input id="bName" value="Juan Dela Cruz">
+  <label>Borrower Address</label><textarea id="bAddress">Barangay, City, Philippines</textarea>
+  <label>Valid ID Type - Select One</label>
+  <select id="bIDType">
+    <option value="UMID" selected>UMID</option>
+    <option value="PRC ID">PRC ID</option>
+    <option value="PASSPORT">PASSPORT</option>
+    <option value="Driver's License">Driver's License</option>
+    <option value="National ID">National ID</option>
+    <option value="MARINA SID">MARINA SID</option>
+  </select>
+  <label>Valid ID Number</label><input id="bID" placeholder="Enter ID Number">
+  <label>Borrower Phone / Messenger</label><input id="bPhone" placeholder="0917...">
+  <label>Loan Amount PHP</label><input id="amount" type="number" min="0" step="0.01" value="5000">
+  <label>Months - Contract Duration</label><input id="months" type="number" min="1" step="1" value="4">
+  <label>Interest Rate % / MONTH - LENDER ONLY</label><input id="rate" type="number" min="0" step="0.01" value="6">
+  <p id="rateHint" style="color:red;font-weight:bold">Locked - Only lender with PIN can edit</p>
+  <label>Payday Schedule</label>
+  <select id="payday">
+    <option value="15th30th" selected>15th and 30th - 2x per Month</option>
+    <option value="end">Every 30th - 1x per Month</option>
+    <option value="weekly">Weekly</option>
+  </select>
+  <label>Interest Type</label>
+  <select id="itype">
+    <option value="simple" selected>Simple Interest</option>
+    <option value="amortized">Amortized</option>
+  </select>
+  <label>Late Fee % per Month - Auto 3% if More Than 2 Days Late</label>
+  <input id="lateFee" type="number" min="0" step="0.01" value="3">
+  <label>Days Late - LENDER ONLY</label>
+  <input id="daysLate" type="number" min="0" step="1" value="0">
+  <p id="lateHint" style="color:#d32f2f;font-weight:bold">No Late Fee - 0 Days Late</p>
+  <br>
+  <button type="button" class="btn-calc" id="calcBtn">CALCULATE NOW</button>
 </div>
 
 <div class="card result">
-<b id="payEach">Pay Each Payday: P0</b><br>
-<span id="totalPay"></span><br>
-<span id="totalInt"></span><br>
-<span id="totalRepay"></span><br>
-<span id="lateInfo" style="color:#d32f2f;font-weight:bold"></span>
+  <b id="payEach">Pay Each Payday: P0.00</b><br>
+  <span id="totalPay"></span><br>
+  <span id="totalInt"></span><br>
+  <span id="totalRepay"></span><br>
+  <span id="lateInfo" style="color:#d32f2f;font-weight:bold"></span>
 </div>
-
 
 <div class="card" id="lenderDetailsCard">
-<b>Lender Details - LENDER ONLY</b>
-
-<label>Lender Full Name</label>
-<input id="lName" value="Eva Lopez" oninput="updateContract()" disabled>
-
-<label>Lender Address</label>
-<textarea id="lAddress" oninput="updateContract()" disabled>Blk. 9 - Lot 30 Carmel Village Phase 2, Brgy Barandal, Calamba City, Laguna, 4027</textarea>
-
-<label>Lender Phone</label>
-<input id="lPhone" value="0997" oninput="updateContract()" disabled>
-
-<label>Contract Date</label>
-<input id="contractDate" type="date" oninput="updateContract()" disabled>
-
-<label>Additional Terms</label>
-<textarea id="extraTerms" oninput="updateContract()" disabled>Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
-
-<p id="lenderEditHint" style="color:red;font-weight:bold">
-LOCKED - LENDER PIN REQUIRED
-</p>
+  <b>Lender Representative Details</b>
+  <p class="hint" id="lenderEditHint" style="color:red;font-weight:bold">READ ONLY - Only lender with PIN can edit these details.</p>
+  <label>Lender Representative Full Name</label><input id="lName" value="Eva R. Lopez">
+  <label>Lender Address</label>
+  <textarea id="lAddress">Blk.9 - Lot 30 Carmel Village Phase 2, Brgy Barandal, Calamba City, Laguna, 4027</textarea>
+  <label>Lender Phone</label><input id="lPhone" placeholder="09985624893 ">
+  <label>Contract Date</label><input id="contractDate" type="date">
+  <label>Additional Terms</label>
+  <textarea id="extraTerms">Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
 </div>
 
 <div class="card">
-<b>Contract Preview - Check here BEFORE saving PDF</b>
-<button id="pdfBtn" class="btn-pdf" onclick="savePDF()">SAVE CONTRACT TO PDF - LENDER ONLY</button>
-<p id="pdfHint" style="color:red;font-weight:bold;text-align:center">Locked - Lender PIN required to Save PDF</p>
+  <b>Contract Preview - Check here BEFORE saving PDF</b>
+  <button type="button" id="pdfBtn" class="btn-pdf" disabled>SAVE CONTRACT TO PDF - LENDER ONLY</button>
+  <p id="pdfHint" style="color:red;font-weight:bold;text-align:center">Locked - Lender PIN required to Save PDF</p>
 </div>
 
 <div class="card">
-<b>Payday Schedule</b>
-<table>
-<thead><tr><th># Date</th><th>Pay</th><th>Balance</th></tr></thead>
-<tbody id="schedule"></tbody>
-</table>
+  <b>Payday Schedule</b>
+  <table>
+    <thead><tr><th># Date</th><th>Pay</th><th>Balance</th></tr></thead>
+    <tbody id="schedule"></tbody>
+  </table>
 </div>
 
 <div class="card">
-<div class="contract" id="contractBox">
-<div style="text-align:center">
-<img id="contractLogo" src="" style="display:none;max-width:260px;width:100%">
-<div id="contractBrand" style="font-size:28px;font-weight:900;color:#0a4d2e">DonReb <span style="color:#d4a017">KwikCash</span></div>
-<p style="font-size:11px;letter-spacing:2px;color:#666;margin:2px 0 10px">FAST • EASY • TRUSTED LENDING</p>
-<hr style="border:1px solid #d4a017">
-</div>
-<h2>LOAN AGREEMENT</h2>
-<p style="text-align:center;font-size:12px">Made on <b><span id="cDate">-</span></b> between:</p>
-<p><b>LENDER:</b><br>Name: <span id="cLenderName">-</span><br>Address: <span id="cLenderAddr">-</span><br>Phone: <span id="cLenderPhone">-</span></p>
-<p><b>BORROWER:</b><br>Name: <span id="cBorrowerName">-</span><br>Address: <span id="cBorrowerAddr">-</span><br>Valid ID: <span id="cBorrowerID">-</span><br>Phone: <span id="cBorrowerPhone">-</span></p>
-<p><b>1. LOAN AMOUNT:</b> Borrower received <b>P <span id="cAmount">0</span></b> from Lender.</p>
-<p><b>2. INTEREST:</b> <b><span id="cRate">0</span>% per MONTH</b>, <span id="cItype">Simple Interest</span></p>
-<p><b>3. DURATION:</b> <b><span id="cMonths">0</span> months</b>, Payday: <b><span id="cPayday">-</span></b></p>
-<p><b>4. PAYMENT:</b> <b>P <span id="cPayEach">0</span> every payday</b>, for <b><span id="cTotalPaydays">0</span> paydays</b></p>
-<p><b>5. TOTAL TO REPAY:</b> <b>P <span id="cTotal">0</span></b> (Interest P <span id="cInterest">0</span>)</p>
-<p><b>6. LATE FEE:</b> <b><span id="cLate">0</span>% per month</b> if late <span id="cLateInfo"></span></p>
-<p><b>7. TERMS:</b><br><span id="cExtra">-</span></p>
-<p><b>PAYMENT SCHEDULE:</b><br><span id="cSchedule">-</span></p>
-<div class="sig">
-<div>LENDER<br><br><b><span id="cLenderSign">-</span></b><br>Signature</div>
-<div>BORROWER<br><br><b><span id="cBorrowerSign">-</span></b><br>Signature</div>
-</div>
-<p style="text-align:center;font-size:11px">Date: <span id="cDate2">-</span> | Witness: ______________________</p>
-</div>
+  <div class="contract" id="contractBox">
+    <div style="text-align:center">
+      <img id="contractLogo" src="" alt="Company logo" style="display:none;max-width:260px;width:100%">
+      <div id="contractBrand" style="font-size:28px;font-weight:900;color:#0a4d2e">DonReb <span style="color:#d4a017">KwikCash</span></div>
+      <p style="font-size:11px;letter-spacing:2px;color:#666;margin:2px 0 10px">FAST • EASY • TRUSTED LENDING</p>
+      <hr style="border:1px solid #d4a017">
+    </div>
+    <h2>LOAN AGREEMENT</h2>
+    <p style="text-align:center;font-size:12px">Made on <b><span id="cDate">-</span></b> between:</p>
+    <p><b>LENDER:</b><br>Name: <span id="cLenderName">-</span><br>Address: <span id="cLenderAddr">-</span><br>Phone: <span id="cLenderPhone">-</span></p>
+    <p><b>BORROWER:</b><br>Name: <span id="cBorrowerName">-</span><br>Address: <span id="cBorrowerAddr">-</span><br>Valid ID: <span id="cBorrowerID">-</span><br>Phone: <span id="cBorrowerPhone">-</span></p>
+    <p><b>1. LOAN AMOUNT:</b> Borrower received <b>P <span id="cAmount">0.00</span></b> from Lender.</p>
+    <p><b>2. INTEREST:</b> <b><span id="cRate">0</span>% per MONTH</b>, <span id="cItype">Simple Interest</span></p>
+    <p><b>3. DURATION:</b> <b><span id="cMonths">0</span> months</b>, Payday: <b><span id="cPayday">-</span></b></p>
+    <p><b>4. PAYMENT:</b> <b>P <span id="cPayEach">0.00</span> every payday</b>, for <b><span id="cTotalPaydays">0</span> paydays</b></p>
+    <p><b>5. TOTAL TO REPAY:</b> <b>P <span id="cTotal">0.00</span></b> (Interest P <span id="cInterest">0.00</span>)</p>
+    <p><b>6. LATE FEE:</b> <b><span id="cLate">0</span>% per month</b> <span id="cLateInfo"></span></p>
+    <p><b>7. TERMS:</b><br><span id="cExtra">-</span></p>
+    <p><b>PAYMENT SCHEDULE:</b><br><span id="cSchedule">-</span></p>
+    <div class="sig">
+      <div>LENDER<br><br><b><span id="cLenderSign">-</span></b><br>Signature</div>
+      <div>BORROWER<br><br><b><span id="cBorrowerSign">-</span></b><br>Signature</div>
+    </div>
+    <p style="text-align:center;font-size:11px">Date: <span id="cDate2">-</span> | Witness: ______________________</p>
+  </div>
 </div>
 
 <script>
-var LENDER_PIN="1027";
-var role='lender', isUnlocked=false;
-var lastCalc={amt:0,months:0,rate:0,pay:0,total:0,tint:0,totalPayments:0,lateFee:0,daysLate:0,lateAmt:0,scheduleHTML:""};
-var logoData="";
+'use strict';
 
-function loadLogo(){
-  try{logoData=localStorage.getItem('donreb_logo')||"";}catch(e){logoData="";}
-  if(logoData){
-    var a=document.getElementById('appLogo');
-    a.src=logoData;
-    a.style.display='block';
-    document.getElementById('brandText').style.display='none';
-    var c=document.getElementById('contractLogo');
-    c.src=logoData;
-    c.style.display='block';
-    document.getElementById('contractBrand').style.display='none';
-  }
-}
+/*
+  IMPORTANT:
+  This PIN is a basic client-side convenience lock, not secure authentication.
+  Anyone who can inspect this public HTML file can discover/bypass it.
+  Use server-side authentication for real confidentiality.
+*/
+var LENDER_PIN = "1027";
+var role = "borrower";
+var isUnlocked = false;
+var logoData = "";
+var lastCalc = {};
 
-function uploadLogo(e){
-  var file=e.target.files[0];
-  if(!file)return;
-  var reader=new FileReader();
-  reader.onload=function(ev){
-    logoData=ev.target.result;
-    try{localStorage.setItem('donreb_logo',logoData);}catch(err){}
-    loadLogo();
-    alert('Logo saved! It will now appear on every contract header.');
-  };
-  reader.readAsDataURL(file);
-}
-
-function setRole(r){
-  role=r;
-  document.getElementById('btnBorrower').className='chip'+(r=='borrower'?' active':'');
-  document.getElementById('btnLender').className='chip'+(r=='lender'?' active':'');
-  document.getElementById('lenderBox').style.display=r=='lender'?'block':'none';
-  document.getElementById('borrowerBox').style.display=r=='borrower'?'block':'none';
-  applyLock();
-}
-
-function applyLock(){
-  var locked=(role=='borrower')||(role=='lender'&&!isUnlocked);
-
-  document.getElementById('rate').disabled=locked;
-  document.getElementById('lateFee').disabled=locked;
-
-  // DAYS LATE: LENDER WITH VALID PIN ONLY
-  document.getElementById('daysLate').disabled=locked;
-
-  document.getElementById('rateHint').innerText=locked?
-    'Locked - Only Lender with PIN can edit':
-    'Unlocked - Lender can edit now';
-
-  document.getElementById('lockMsg').innerText=locked?
-    'Interest Rate is LOCKED - PDF is LOCKED':
-    'Unlocked - You can edit Rate and Save PDF';
-
-  var canSave=(role=='lender'&&isUnlocked);
-  var pdfBtn=document.getElementById('pdfBtn');
-
-  pdfBtn.disabled=!canSave;
-  pdfBtn.innerText=canSave?
-    'SAVE CONTRACT TO PDF - TAP TO OPEN PDF':
-    'SAVE CONTRACT TO PDF - LENDER ONLY';
-
-  document.getElementById('pdfHint').innerText=canSave?
-    'Unlocked - You (Lender) can Save PDF now':
-    'Locked - Lender PIN required to Save PDF';
-
-  document.getElementById('pdfHint').style.color=canSave?'green':'red';
-
-  applyPaymentRule();
-}
-
-function unlockRate(){
-  var pin=document.getElementById('pinInput').value;
-  if(pin===LENDER_PIN){
-    isUnlocked=true;
-    applyLock();
-    alert('Unlocked!');
-  }else{
-    alert('Wrong PIN! Please try again.');
-  }
-}
-
+function el(id){ return document.getElementById(id); }
 function fmt(n){
-  return n.toLocaleString('en-PH',{
-    minimumFractionDigits:2,
-    maximumFractionDigits:2
+  return (Number(n)||0).toLocaleString('en-PH',{
+    minimumFractionDigits:2, maximumFractionDigits:2
   });
 }
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;")
+    .replace(/'/g,"&#39;");
+}
+function localDateValue(date){
+  var y=date.getFullYear(), m=String(date.getMonth()+1).padStart(2,'0'),
+      d=String(date.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+d;
+}
+function displayDate(date, options){
+  return date.toLocaleDateString('en-PH', options || {
+    month:'long', day:'numeric', year:'numeric'
+  });
+}
+function paydayText(v){
+  if(v==='15th30th') return '15th and 30th - 2x per Month';
+  if(v==='end') return 'Every 30th - 1x per Month';
+  if(v==='weekly') return 'Weekly';
+  return v;
+}
+function getIDDisplay(){
+  return el('bIDType').value+' - '+(el('bID').value.trim() || '-');
+}
 
-function getDates(count,payday){
-  var dates=[];
-  var today=new Date();
+/* Return the next scheduled payment dates, starting today if it is a payday. */
+function getPaymentDates(count, payday){
+  var dates=[], today=new Date();
   today.setHours(0,0,0,0);
 
-  if(payday=='15th30th'){
-    var is15=today.getDate()<=15;
-    var yy=today.getFullYear(),mm=today.getMonth();
-
+  if(payday==='15th30th'){
+    var cursor=new Date(today.getFullYear(), today.getMonth(), 1);
     for(var i=0;i<count;i++){
-      var d;
-      if(is15){
-        d=new Date(yy,mm,15);
-        is15=false;
-      }else{
-        d=new Date(yy,mm+1,0);
-        is15=true;
-        mm++;
-        if(mm>11){mm=0;yy++;}
+      var candidates=[
+        new Date(cursor.getFullYear(), cursor.getMonth(), 15),
+        new Date(cursor.getFullYear(), cursor.getMonth()+1, 0)
+      ];
+      for(var j=0;j<candidates.length && dates.length<count;j++){
+        if(candidates[j]>=today) dates.push(candidates[j]);
       }
+      cursor=new Date(cursor.getFullYear(), cursor.getMonth()+1, 1);
+    }
+  } else if(payday==='end'){
+    var yy=today.getFullYear(), mm=today.getMonth();
+    var firstEnd=new Date(yy,mm+1,0);
+    if(firstEnd<today){mm++;}
+    for(var k=0;k<count;k++){
+      dates.push(new Date(yy,mm+k+1,0));
+    }
+  } else {
+    var first=new Date(today);
+    for(var w=0;w<count;w++){
+      var d=new Date(first);
+      d.setDate(first.getDate()+7*w);
       dates.push(d);
     }
   }
-  return dates;
+  return dates.slice(0,count);
 }
 
-function paydayText(v){
-  if(v=='15th30th')return '15th and 30th - 2x per Month';
-  if(v=='end')return 'Every 30th - 1x per Month';
-  if(v=='weekly')return 'Weekly';
-  return v;
+function setRole(newRole){
+  role=newRole;
+  if(role!=='lender') isUnlocked=false;
+
+  el('btnBorrower').classList.toggle('active', role==='borrower');
+  el('btnLender').classList.toggle('active', role==='lender');
+  el('lenderBox').style.display=role==='lender'?'block':'none';
+  el('borrowerBox').style.display=role==='borrower'?'block':'none';
+  if(role==='borrower') el('pinInput').value='';
+  applyLock();
+  calc();
 }
 
-function esc(s){
-  return String(s||'')
-    .replace(/&/g,'&amp;')
-    .replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;');
+function applyLock(){
+  var lenderCanEdit=(role==='lender' && isUnlocked);
+
+  /* Lender details remain VISIBLE to borrower, but every field is disabled. */
+  ['lName','lAddress','lPhone','contractDate','extraTerms'].forEach(function(id){
+    el(id).disabled=!lenderCanEdit;
+  });
+
+  /* Rate and late-fee controls are lender-only. */
+  ['rate','lateFee','daysLate'].forEach(function(id){
+    el(id).disabled=!lenderCanEdit;
+  });
+
+  el('rateHint').innerText=lenderCanEdit ?
+    'UNLOCKED - Lender can edit the interest rate' :
+    'LOCKED - Only lender with PIN can edit';
+  el('rateHint').style.color=lenderCanEdit?'green':'red';
+
+  el('lenderEditHint').innerText=lenderCanEdit ?
+    'UNLOCKED - Lender can edit these details.' :
+    'READ ONLY - Lender details are visible but cannot be edited.';
+  el('lenderEditHint').style.color=lenderCanEdit?'green':'red';
+
+  el('lockMsg').innerText=lenderCanEdit ?
+    'UNLOCKED - Lender can edit details, rate and save PDF' :
+    'LOCKED - Lender PIN required to edit and save PDF';
+
+  var canSave=lenderCanEdit;
+  el('pdfBtn').disabled=!canSave;
+  el('pdfBtn').innerText=canSave ?
+    'SAVE CONTRACT TO PDF - TAP TO OPEN PDF' :
+    'SAVE CONTRACT TO PDF - LENDER ONLY';
+  el('pdfHint').innerText=canSave ?
+    'Unlocked - Lender can save the contract PDF now' :
+    'Locked - Lender PIN required to save PDF';
+  el('pdfHint').style.color=canSave?'green':'red';
+
+  /* Borrower may edit borrower and loan amount/duration/schedule fields. */
+  ['bName','bAddress','bIDType','bID','bPhone','amount','months','payday','itype'].forEach(function(id){
+    el(id).disabled=false;
+  });
 }
 
-function getIDDisplay(){
-  var t=document.getElementById('bIDType').value;
-  var n=document.getElementById('bID').value||'-';
-  return t+' - '+n;
-}
-
-function updateContract(){
-  document.getElementById('cLenderName').innerText=document.getElementById('lName').value||'-';
-  document.getElementById('cLenderSign').innerText=document.getElementById('lName').value||'-';
-  document.getElementById('cLenderAddr').innerText=document.getElementById('lAddress').value||'-';
-  document.getElementById('cLenderPhone').innerText=document.getElementById('lPhone').value||'-';
-  document.getElementById('cBorrowerName').innerText=document.getElementById('bName').value||'-';
-  document.getElementById('cBorrowerSign').innerText=document.getElementById('bName').value||'-';
-  document.getElementById('cBorrowerAddr').innerText=document.getElementById('bAddress').value||'-';
-  document.getElementById('cBorrowerID').innerText=getIDDisplay();
-  document.getElementById('cBorrowerPhone').innerText=document.getElementById('bPhone').value||'-';
-  document.getElementById('cExtra').innerText=document.getElementById('extraTerms').value||'-';
-
-  var d=document.getElementById('contractDate').value;
-  var ds=d?
-    new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}):
-    new Date().toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'});
-
-  document.getElementById('cDate').innerText=ds;
-  document.getElementById('cDate2').innerText=ds;
+function unlockRate(){
+  if(role!=='lender'){
+    alert('Select Lender mode first.');
+    return;
+  }
+  if(el('pinInput').value===LENDER_PIN){
+    isUnlocked=true;
+    applyLock();
+    calc();
+    alert('Lender access unlocked on this page.');
+  }else{
+    isUnlocked=false;
+    applyLock();
+    alert('Wrong PIN. Please try again.');
+  }
 }
 
 function applyPaymentRule(){
-  var payday=document.getElementById('payday').value;
-  var rateInput=document.getElementById('rate');
-  var daysLate=parseInt(document.getElementById('daysLate').value)||0;
+  var payday=el('payday').value;
+  var rateInput=el('rate');
+  var lateFeeInput=el('lateFee');
+  var daysLate=Math.max(0,parseInt(el('daysLate').value,10)||0);
 
-  // AUTOMATIC INTEREST RATE RULE
+  /* Preserve the original automatic rate rule unless lender has unlocked
+     and deliberately edits the rate after choosing the schedule. */
   if(payday==='end'){
-    rateInput.value=7;
-    document.getElementById('rateHint').innerText='Every 30th - 7% Monthly Interest - Automatic';
+    if(!rateInput.dataset.manual || rateInput.dataset.lastPayday!==payday) rateInput.value='7';
   }else{
-    rateInput.value=6;
-    document.getElementById('rateHint').innerText='15th and 30th / Weekly - 6% Monthly Interest - Automatic';
+    if(!rateInput.dataset.manual || rateInput.dataset.lastPayday!==payday) rateInput.value='6';
   }
-
-  // LATE FEE RULE
-  var lateFeeInput=document.getElementById('lateFee');
+  rateInput.dataset.lastPayday=payday;
 
   if(daysLate>2){
-    lateFeeInput.value=3;
-    document.getElementById('lateHint').innerText='Late! '+daysLate+' days late - 3% Late Fee APPLIED';
-    document.getElementById('lateHint').style.color='#d32f2f';
+    lateFeeInput.value='2.5';
+    el('lateHint').innerText='Late! '+daysLate+' days late - 3% Late Fee APPLIED';
+    el('lateHint').style.color='#d32f2f';
   }else{
-    document.getElementById('lateHint').innerText='No Late Fee - '+daysLate+' Days Late (Grace: 2 days)';
-    document.getElementById('lateHint').style.color='green';
+    el('lateHint').innerText='No Late Fee - '+daysLate+' Days Late (Grace: 2 days)';
+    el('lateHint').style.color='green';
   }
 
-  // ACCESS CONTROL: BORROWER AND UNLOCKED LENDER
-  var locked=(role=='borrower')||(role=='lender'&&!isUnlocked);
-
-  rateInput.disabled=locked;
-  lateFeeInput.disabled=locked;
-
-  // IMPORTANT: DAYS LATE IS ALSO LENDER-ONLY
-  document.getElementById('daysLate').disabled=locked;
+  var canEdit=(role==='lender' && isUnlocked);
+  rateInput.disabled=!canEdit;
+  lateFeeInput.disabled=!canEdit;
+  el('daysLate').disabled=!canEdit;
 }
 
-function applyMonthlyRule(){
-  applyPaymentRule();
+function updateContract(){
+  el('cLenderName').innerText=el('lName').value.trim()||'-';
+  el('cLenderSign').innerText=el('lName').value.trim()||'-';
+  el('cLenderAddr').innerText=el('lAddress').value.trim()||'-';
+  el('cLenderPhone').innerText=el('lPhone').value.trim()||'-';
+  el('cBorrowerName').innerText=el('bName').value.trim()||'-';
+  el('cBorrowerSign').innerText=el('bName').value.trim()||'-';
+  el('cBorrowerAddr').innerText=el('bAddress').value.trim()||'-';
+  el('cBorrowerID').innerText=getIDDisplay();
+  el('cBorrowerPhone').innerText=el('bPhone').value.trim()||'-';
+  el('cExtra').innerText=el('extraTerms').value.trim()||'-';
+
+  var d=el('contractDate').value;
+  var ds=d ? displayDate(new Date(d+'T00:00:00')) : displayDate(new Date());
+  el('cDate').innerText=ds;
+  el('cDate2').innerText=ds;
 }
 
 function calc(){
   applyPaymentRule();
 
-  var amt=parseFloat(document.getElementById('amount').value)||0;
-  var months=parseInt(document.getElementById('months').value)||0;
-  var monthlyRate=parseFloat(document.getElementById('rate').value)||0;
-  var payday=document.getElementById('payday').value;
-  var itype=document.getElementById('itype').value;
-  var lateFee=parseFloat(document.getElementById('lateFee').value)||0;
-  var daysLate=parseInt(document.getElementById('daysLate').value)||0;
+  var amt=Math.max(0,parseFloat(el('amount').value)||0);
+  var months=Math.max(0,parseInt(el('months').value,10)||0);
+  var monthlyRate=Math.max(0,parseFloat(el('rate').value)||0);
+  var payday=el('payday').value;
+  var itype=el('itype').value;
+  var lateFee=Math.max(0,parseFloat(el('lateFee').value)||0);
+  var daysLate=Math.max(0,parseInt(el('daysLate').value,10)||0);
 
-  var totalPayments=payday=='15th30th'?months*2:
-    payday=='weekly'?Math.floor(months*4.333):months;
-
-  var paymentsPerMonth=payday=='15th30th'?2:
-    payday=='weekly'?4.333:1;
-
-  var pRate=(monthlyRate/100)/paymentsPerMonth;
-  var pay=0;
+  var totalPayments=payday==='15th30th'?months*2:
+                    payday==='weekly'?Math.floor(months*52/12):months;
+  var paymentsPerMonth=payday==='15th30th'?2:
+                       payday==='weekly'?52/12:1;
+  var periodRate=(monthlyRate/100)/paymentsPerMonth;
+  var pay=0, interestTotal=0;
 
   if(totalPayments>0){
-    if(itype=='amortized'){
-      if(pRate>0){
-        var f=Math.pow(1+pRate,totalPayments);
-        pay=amt*pRate*f/(f-1);
+    if(itype==='amortized'){
+      if(periodRate>0){
+        var factor=Math.pow(1+periodRate,totalPayments);
+        pay=amt*periodRate*factor/(factor-1);
       }else{
         pay=amt/totalPayments;
       }
+      interestTotal=Math.max(0,pay*totalPayments-amt);
     }else{
-      var ti=amt*(monthlyRate/100)*months;
-      pay=(amt+ti)/totalPayments;
+      interestTotal=amt*(monthlyRate/100)*months;
+      pay=(amt+interestTotal)/totalPayments;
     }
   }
 
-  var total=pay*totalPayments;
-  var tint=total-amt;
+  var baseTotal=pay*totalPayments;
+  var lateAmt=(daysLate>2)?amt*(lateFee/100):0;
+  var total=baseTotal+lateAmt;
+  var dates=getPaymentDates(totalPayments,payday);
+  var balance=amt, scheduleHTML='', scheduleText='';
 
-  // LATE FEE ONLY IF MORE THAN 2 DAYS LATE
-  var lateAmt=0;
-  if(daysLate>2){
-    lateAmt=amt*(lateFee/100);
-    total+=lateAmt;
+  for(var i=0;i<totalPayments;i++){
+    var date=dates[i] || new Date();
+    var ds=displayDate(date,{month:'short',day:'numeric',year:'numeric'});
+    var periodInterest=(itype==='amortized')?balance*periodRate:amt*periodRate;
+    var principalPaid=Math.max(0,pay-periodInterest);
+    balance=Math.max(0,balance-principalPaid);
+    if(i===totalPayments-1 && itype==='amortized') balance=0;
+
+    scheduleHTML+='<tr><td>#'+(i+1)+' '+esc(ds)+'</td><td>P '+fmt(pay)+'</td><td>P '+fmt(balance)+'</td></tr>';
+    scheduleText+='#'+(i+1)+' '+esc(ds)+' - P '+fmt(pay)+'<br>';
   }
 
-  document.getElementById('payEach').innerText='Pay Each Payday: P '+fmt(pay);
-  document.getElementById('totalPay').innerText='Total Paydays: '+totalPayments+' | Rate: '+monthlyRate+'% per MONTH';
-  document.getElementById('totalInt').innerText='Total Interest: P '+fmt(tint);
-  document.getElementById('totalRepay').innerText='Total to Repay: P '+fmt(total);
-  document.getElementById('lateInfo').innerText=daysLate>2?
-    'Late Fee (3%): P '+fmt(lateAmt)+' - '+daysLate+' days late':
+  el('payEach').innerText='Pay Each Payday: P '+fmt(pay);
+  el('totalPay').innerText='Total Paydays: '+totalPayments+' | Rate: '+monthlyRate+'% per MONTH';
+  el('totalInt').innerText='Total Interest: P '+fmt(interestTotal);
+  el('totalRepay').innerText='Total to Repay: P '+fmt(total);
+  el('lateInfo').innerText=daysLate>2 ?
+    'Late Fee ('+lateFee+'%): P '+fmt(lateAmt)+' - '+daysLate+' days late' :
     'No Late Fee (Grace 2 days)';
 
-  document.getElementById('cAmount').innerText=fmt(amt);
-  document.getElementById('cRate').innerText=monthlyRate;
-  document.getElementById('cMonths').innerText=months;
-  document.getElementById('cPayday').innerText=paydayText(payday);
-  document.getElementById('cPayEach').innerText=fmt(pay);
-  document.getElementById('cTotalPaydays').innerText=totalPayments;
-  document.getElementById('cTotal').innerText=fmt(total);
-  document.getElementById('cInterest').innerText=fmt(tint);
-  document.getElementById('cLate').innerText=lateFee;
-  document.getElementById('cLateInfo').innerText=daysLate>2?
-    ' (Applied: P '+fmt(lateAmt)+')':
-    ' (Not applied - within 2 days grace)';
-  document.getElementById('cItype').innerText=itype=='simple'?'Simple Interest':'Amortized';
-
-  var html='';
-  var bal=amt;
-  var d=new Date();
-  var dates15th30th=getDates(totalPayments,payday);
-  var schedText='';
-
-  for(var i=1;i<=totalPayments;i++){
-    var ds='';
-
-    if(payday=='15th30th'){
-      ds=dates15th30th[i-1].toLocaleDateString('en-PH',{
-        month:'short',day:'numeric',year:'numeric'
-      });
-    }else{
-      if(payday=='end'){
-        d.setDate(new Date(d.getFullYear(),d.getMonth()+1,0).getDate());
-        if(i>1)d.setMonth(d.getMonth()+1);
-      }else if(payday=='weekly'){
-        if(i>1)d.setDate(d.getDate()+7);
-      }
-
-      ds=d.toLocaleDateString('en-PH',{
-        month:'short',day:'numeric',year:'numeric'
-      });
-    }
-
-    var interest=itype=='amortized'?bal*pRate:amt*pRate;
-    var princ=Math.max(0,pay-interest);
-    bal=Math.max(0,bal-princ);
-
-    html+='<tr><td>#'+i+' '+ds+'</td><td>P '+fmt(pay)+'</td><td>P '+fmt(bal)+'</td></tr>';
-    schedText+='#'+i+' '+ds+' - P '+fmt(pay)+'<br>';
-  }
-
-  document.getElementById('schedule').innerHTML=html;
-  document.getElementById('cSchedule').innerHTML=schedText||'-';
+  el('cAmount').innerText=fmt(amt);
+  el('cRate').innerText=monthlyRate;
+  el('cMonths').innerText=months;
+  el('cPayday').innerText=paydayText(payday);
+  el('cPayEach').innerText=fmt(pay);
+  el('cTotalPaydays').innerText=totalPayments;
+  el('cTotal').innerText=fmt(total);
+  el('cInterest').innerText=fmt(interestTotal);
+  el('cLate').innerText=lateFee;
+  el('cLateInfo').innerText=daysLate>2 ?
+    'Late fee applied: P '+fmt(lateAmt)+' ('+daysLate+' days late).' :
+    'No late fee applied (within 2-day grace period).';
+  el('cItype').innerText=itype==='simple'?'Simple Interest':'Amortized';
+  el('schedule').innerHTML=scheduleHTML;
+  el('cSchedule').innerHTML=scheduleText||'-';
 
   lastCalc={
-    amt:amt,months:months,rate:monthlyRate,pay:pay,total:total,
-    tint:tint,totalPayments:totalPayments,lateFee:lateFee,
-    daysLate:daysLate,lateAmt:lateAmt,payday:payday,
-    itype:itype,schedText:schedText
+    amt:amt, months:months, rate:monthlyRate, pay:pay,
+    total:total, interest:interestTotal, totalPayments:totalPayments,
+    lateFee:lateFee, daysLate:daysLate, lateAmt:lateAmt,
+    payday:payday, itype:itype, scheduleHTML:scheduleText
   };
 
   updateContract();
 }
 
-function savePDF(){
-  if(role!=='lender'){
-    alert('Only Lender can save PDF!');
+function loadLogo(){
+  try{logoData=localStorage.getItem('donreb_logo')||'';}catch(e){logoData='';}
+  if(logoData){
+    el('appLogo').src=logoData;
+    el('appLogo').style.display='block';
+    el('brandText').style.display='none';
+    el('contractLogo').src=logoData;
+    el('contractLogo').style.display='block';
+    el('contractBrand').style.display='none';
+  }
+}
+function uploadLogo(file){
+  if(!file) return;
+  if(!file.type || file.type.indexOf('image/')!==0){
+    alert('Please choose an image file.');
     return;
   }
-  if(!isUnlocked){
-    alert('Enter Lender PIN first!');
-    return;
-  }
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    logoData=ev.target.result;
+    try{localStorage.setItem('donreb_logo',logoData);}
+    catch(err){alert('Logo loaded, but this browser could not save it for future visits.');}
+    loadLogo();
+    alert('Logo saved on this device/browser.');
+  };
+  reader.readAsDataURL(file);
+}
 
+function savePDF(){
+  if(role!=='lender' || !isUnlocked){
+    alert('Only the lender with the correct PIN can save the PDF.');
+    return;
+  }
   calc();
   updateContract();
 
-  var bName=document.getElementById('bName').value||'-';
-  var bAddr=document.getElementById('bAddress').value||'-';
-  var bIDDisplay=getIDDisplay();
-  var bPhone=document.getElementById('bPhone').value||'-';
-  var lName=document.getElementById('lName').value||'-';
-  var lAddr=document.getElementById('lAddress').value||'-';
-  var lPhone=document.getElementById('lPhone').value||'-';
-  var extra=document.getElementById('extraTerms').value||'-';
-
-  var d=document.getElementById('contractDate').value;
-  var ds=d?
-    new Date(d+'T00:00:00').toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'}):
-    new Date().toLocaleDateString('en-PH',{month:'long',day:'numeric',year:'numeric'});
-
   var c=lastCalc;
+  var bName=el('bName').value.trim()||'-';
+  var bAddr=el('bAddress').value.trim()||'-';
+  var bID=getIDDisplay();
+  var bPhone=el('bPhone').value.trim()||'-';
+  var lName=el('lName').value.trim()||'-';
+  var lAddr=el('lAddress').value.trim()||'-';
+  var lPhone=el('lPhone').value.trim()||'-';
+  var extra=el('extraTerms').value.trim()||'-';
+  var d=el('contractDate').value;
+  var ds=d?displayDate(new Date(d+'T00:00:00')):displayDate(new Date());
 
-  var logoHTML=logoData?
-    '<div style="text-align:center"><img src="'+logoData+'" style="max-width:280px;width:100%"></div>':
+  var logoHTML=logoData ?
+    '<div style="text-align:center"><img src="'+logoData+'" style="max-width:280px;width:100%"></div>' :
     '<div style="text-align:center;font-size:28px;font-weight:900;color:#0a4d2e">DonReb <span style="color:#d4a017">KwikCash</span></div><p style="text-align:center;font-size:11px;letter-spacing:2px;color:#666">FAST - EASY - TRUSTED LENDING</p>';
 
-  var html='<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Loan Contract - '+esc(bName)+'</title><style>body{font-family:Arial;padding:20px;line-height:1.7}h2{text-align:center}.sig{display:flex;gap:30px;margin-top:40px}.sig div{flex:1;border-top:1px solid #000;text-align:center;padding-top:5px}</style></head><body>';
+  var pdf='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loan Contract - '+esc(bName)+'</title><style>'+
+    'body{font-family:Arial,sans-serif;padding:24px;line-height:1.65;color:#111}h2{text-align:center}.sig{display:flex;gap:30px;margin-top:45px}.sig div{flex:1;border-top:1px solid #000;text-align:center;padding-top:5px}'+
+    '@media print{body{padding:10mm}}@media(max-width:520px){body{padding:12px}.sig{gap:15px}}'+
+    '</style></head><body>';
 
-  html+=logoHTML+'<hr style="border:1px solid #d4a017">';
-  html+='<h2>LOAN AGREEMENT</h2><p style="text-align:center">Made on <b>'+esc(ds)+'</b></p>';
-  html+='<p><b>LENDER:</b><br>Name: '+esc(lName)+'<br>Address: '+esc(lAddr)+'<br>Phone: '+esc(lPhone)+'</p>';
-  html+='<p><b>BORROWER:</b><br>Name: '+esc(bName)+'<br>Address: '+esc(bAddr)+'<br>Valid ID: '+esc(bIDDisplay)+'<br>Phone: '+esc(bPhone)+'</p>';
-  html+='<p><b>1. LOAN AMOUNT:</b> Borrower received <b>P '+fmt(c.amt)+'</b> from Lender.</p>';
-  html+='<p><b>2. INTEREST:</b> <b>'+c.rate+'% per MONTH</b>, '+(c.itype=='simple'?'Simple Interest':'Amortized')+'</p>';
-  html+='<p><b>3. DURATION:</b> <b>'+c.months+' months</b>, Payday: <b>'+esc(paydayText(c.payday))+'</b></p>';
-  html+='<p><b>4. PAYMENT:</b> Borrower will pay <b>P '+fmt(c.pay)+' every payday</b>, for <b>'+c.totalPayments+' paydays</b></p>';
-  html+='<p><b>5. TOTAL TO REPAY:</b> <b>P '+fmt(c.total)+'</b> (Interest P '+fmt(c.tint)+')'+(c.daysLate>2?' + Late Fee P '+fmt(c.lateAmt):'')+'</p>';
-  html+='<p><b>6. LATE FEE:</b> <b>'+c.lateFee+'% per month</b> if late'+(c.daysLate>2?' - Applied: '+c.daysLate+' days late':' - Not applied, within 2 days grace')+'</p>';
-  html+='<p><b>7. TERMS:</b><br>'+esc(extra)+'</p>';
-  html+='<p><b>PAYMENT SCHEDULE:</b><br>'+c.schedText+'</p>';
-  html+='<p>Borrower promises to pay the full amount on the agreed dates. If Borrower fails to pay, Lender has the right to demand full payment.</p>';
-  html+='<div class="sig"><div>LENDER<br><br><b>'+esc(lName)+'</b><br>Signature</div><div>BORROWER<br><br><b>'+esc(bName)+'</b><br>Signature</div></div>';
-  html+='<p style="text-align:center;font-size:12px;margin-top:20px">Date: '+esc(ds)+' | Witness: ______________________</p>';
-  html+='<script>window.onload=function(){window.print();}<\/script></body></html>';
+  pdf+=logoHTML+'<hr style="border:1px solid #d4a017"><h2>LOAN AGREEMENT</h2><p style="text-align:center">Made on <b>'+esc(ds)+'</b></p>';
+  pdf+='<p><b>LENDER:</b><br>Name: '+esc(lName)+'<br>Address: '+esc(lAddr)+'<br>Phone: '+esc(lPhone)+'</p>';
+  pdf+='<p><b>BORROWER:</b><br>Name: '+esc(bName)+'<br>Address: '+esc(bAddr)+'<br>Valid ID: '+esc(bID)+'<br>Phone: '+esc(bPhone)+'</p>';
+  pdf+='<p><b>1. LOAN AMOUNT:</b> Borrower received <b>P '+fmt(c.amt)+'</b> from Lender.</p>';
+  pdf+='<p><b>2. INTEREST:</b> <b>'+esc(c.rate)+'% per MONTH</b>, '+(c.itype==='simple'?'Simple Interest':'Amortized')+'</p>';
+  pdf+='<p><b>3. DURATION:</b> <b>'+esc(c.months)+' months</b>, Payday: <b>'+esc(paydayText(c.payday))+'</b></p>';
+  pdf+='<p><b>4. PAYMENT:</b> Borrower will pay <b>P '+fmt(c.pay)+' every payday</b>, for <b>'+c.totalPayments+' paydays</b></p>';
+  pdf+='<p><b>5. TOTAL TO REPAY:</b> <b>P '+fmt(c.total)+'</b> (Interest P '+fmt(c.interest)+')</p>';
+  pdf+='<p><b>6. LATE FEE:</b> <b>'+esc(c.lateFee)+'%</b> per month. '+(c.daysLate>2?'Applied: P '+fmt(c.lateAmt)+' ('+c.daysLate+' days late).':'No late fee applied; within 2-day grace period.')+'</p>';
+  pdf+='<p><b>7. TERMS:</b><br>'+esc(extra).replace(/\n/g,'<br>')+'</p>';
+  pdf+='<p><b>PAYMENT SCHEDULE:</b><br>'+c.scheduleHTML+'</p>';
+  pdf+='<p>Borrower promises to pay the agreed amounts on the scheduled dates, subject to the terms of this agreement.</p>';
+  pdf+='<div class="sig"><div>LENDER<br><br><b>'+esc(lName)+'</b><br>Signature</div><div>BORROWER<br><br><b>'+esc(bName)+'</b><br>Signature</div></div>';
+  pdf+='<p style="text-align:center;font-size:12px;margin-top:24px">Date: '+esc(ds)+' | Witness: ______________________</p>';
+  pdf+='<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>';
 
-  var w=window.open('','_blank');
-  if(!w){
-    alert('Please allow popups, then tap Save PDF again.');
+  var win=window.open('','_blank');
+  if(!win){
+    alert('Popup blocked. Allow popups for this website, then tap Save PDF again.');
     return;
   }
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
+  win.document.open();
+  win.document.write(pdf);
+  win.document.close();
 }
 
-document.getElementById('contractDate').value=new Date().toISOString().slice(0,10);
-loadLogo();
-setRole('lender');
-applyPaymentRule();
-calc();
+function attachEvents(){
+  el('btnBorrower').addEventListener('click',function(){setRole('borrower');});
+  el('btnLender').addEventListener('click',function(){setRole('lender');});
+  el('unlockBtn').addEventListener('click',unlockRate);
+  el('calcBtn').addEventListener('click',calc);
+  el('pdfBtn').addEventListener('click',savePDF);
+  el('logoUpload').addEventListener('change',function(e){uploadLogo(e.target.files[0]);});
+
+  ['bName','bAddress','bIDType','bID','bPhone','lName','lAddress','lPhone','contractDate','extraTerms']
+    .forEach(function(id){el(id).addEventListener('input',updateContract);});
+  ['amount','months','rate','payday','itype','lateFee','daysLate']
+    .forEach(function(id){
+      el(id).addEventListener('change',function(){
+        if(id==='rate' && role==='lender' && isUnlocked) el('rate').dataset.manual='1';
+        calc();
+      });
+      el(id).addEventListener('input',function(){
+        if(id==='rate' && role==='lender' && isUnlocked) el('rate').dataset.manual='1';
+        calc();
+      });
+    });
+
+  el('payday').addEventListener('change',function(){
+    el('rate').dataset.manual='';
+    el('rate').dataset.lastPayday='';
+    calc();
+  });
+}
+
+(function init(){
+  el('contractDate').value=localDateValue(new Date());
+  attachEvents();
+  loadLogo();
+  setRole('borrower');
+  calc();
+})();
 </script>
 </body>
 </html>
