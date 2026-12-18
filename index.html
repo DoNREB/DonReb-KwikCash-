@@ -97,14 +97,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
     <option value="15th30th" selected>15th and 30th - 2x per Month</option>
     <option value="end">Every 30th - 1x per Month</option>
     <option value="weekly">Weekly</option>
-  </select>
+  </select> <div style="display:none">
   <label>Interest Type</label>
   <select id="itype">
     <option value="simple" selected>Simple Interest</option>
-    <option value="amortized">Amortized</option>
   </select>
-  <label>Late Fee % per Month - Auto 2.5% if More Than 2 Days Late</label>
-  <input id="lateFee" type="number" min="0" step="0.01" value="2.5">
+  </div>
+  <label>Late Fee % per Month - Auto 3% if More Than 2 Days Late</label>
+  <input id="lateFee" type="number" min="0" step="0.01" value="3">
   <label>Days Late - LENDER ONLY</label>
   <input id="daysLate" type="number" min="0" step="1" value="0">
   <p id="lateHint" style="color:#d32f2f;font-weight:bold">No Late Fee - 0 Days Late</p>
