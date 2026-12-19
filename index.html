@@ -103,8 +103,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
     <option value="simple" selected>Simple Interest</option>
   </select>
   </div>
-  <label>Late Fee % per Month - Auto 3% if More Than 2 Days Late</label>
-  <input id="lateFee" type="number" min="0" step="0.01" value="3">
+  <label>Late Fee % per Month - Auto 2.5% if More Than Days Late</label>
+  <input id="lateFee" type="number" min="0" step="0.01" value="5">
   <label>Days Late - LENDER ONLY</label>
   <input id="daysLate" type="number" min="0" step="1" value="0">
   <p id="lateHint" style="color:#d32f2f;font-weight:bold">No Late Fee - 0 Days Late</p>
@@ -349,7 +349,7 @@ function applyPaymentRule(){
     el('lateHint').innerText='Late! '+daysLate+' days late - 2.5% Late Fee APPLIED';
     el('lateHint').style.color='#d32f2f';
   }else{
-    el('lateHint').innerText='No Late Fee - '+daysLate+' Days Late (Grace: 2 days)';
+    el('lateHint').innerText='No Late Fee - '+daysLate+' Days Late (Grace: 5 days)';
     el('lateHint').style.color='green';
   }
 
@@ -411,7 +411,7 @@ function calc(){
   }
 
   var baseTotal=pay*totalPayments;
-  var lateAmt=(daysLate>2)?amt*(lateFee/100):0;
+  var lateAmt=(daysLate>5)?amt*(lateFee/100):0;
   var total=baseTotal+lateAmt;
   var dates=getPaymentDates(totalPayments,payday);
   var balance=amt, scheduleHTML='', scheduleText='';
@@ -432,9 +432,9 @@ function calc(){
   el('totalPay').innerText='Total Paydays: '+totalPayments+' | Rate: '+monthlyRate+'% per MONTH';
   el('totalInt').innerText='Total Interest: P '+fmt(interestTotal);
   el('totalRepay').innerText='Total to Repay: P '+fmt(total);
-  el('lateInfo').innerText=daysLate>2 ?
+  el('lateInfo').innerText=daysLate>5 ?
     'Late Fee ('+lateFee+'%): P '+fmt(lateAmt)+' - '+daysLate+' days late' :
-    'No Late Fee (Grace 2 days)';
+    'No Late Fee (Grace 5 days)';
 
   el('cAmount').innerText=fmt(amt);
   el('cRate').innerText=monthlyRate;
@@ -445,9 +445,9 @@ function calc(){
   el('cTotal').innerText=fmt(total);
   el('cInterest').innerText=fmt(interestTotal);
   el('cLate').innerText=lateFee;
-  el('cLateInfo').innerText=daysLate>2 ?
+  el('cLateInfo').innerText=daysLate>5 ?
     'Late fee applied: P '+fmt(lateAmt)+' ('+daysLate+' days late).' :
-    'No late fee applied (within 2-day grace period).';
+    'No late fee applied (within 5-day grace period).';
   el('cItype').innerText=itype==='simple'?'Simple Interest':'Amortized';
   el('schedule').innerHTML=scheduleHTML;
   el('cSchedule').innerHTML=scheduleText||'-';
