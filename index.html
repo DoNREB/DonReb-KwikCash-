@@ -16,7 +16,6 @@ input:disabled,select:disabled,textarea:disabled{background:#eee!important;color
 button{width:100%;padding:13px;border:0;border-radius:12px;font-size:15px;font-weight:bold;cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.65}
 .btn-gold{background:#ffaa00;color:#000}.btn-calc{background:#00a86b;color:#fff;font-size:18px;padding:16px}.btn-pdf{background:#d32f2f;color:#fff;font-size:17px;padding:16px}.btn-pdf:disabled{background:#ccc;color:#888}
-.btn-share{background:#6200ee;color:#fff;font-size:16px;padding:15px}
 .chip{padding:10px;border-radius:20px;border:1px solid #6200ee;background:#fff;color:#6200ee}
 .chip.active{background:#6200ee;color:#fff}
 .result{background:#e8def8;border-radius:14px;padding:16px;font-size:16px;line-height:1.7}
@@ -36,17 +35,9 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 @media print{body{background:#fff;padding:0}.card{box-shadow:none}}
 </style>
 </head>
-<body><div id="gateScreen" style="position:fixed;top:0;left:0;right:0;bottom:0;background:#f2f2f7;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px">
-<div style="background:#fff;border-radius:16px;padding:24px;width:100%;max-width:400px;text-align:center">
-<div style="font-size:32px;font-weight:900;color:#0a4d2e">DonReb <span style="color:#d4a017">KwikCash</span></div>
-<small style="color:#666;letter-spacing:2px">FAST • EASY • TRUSTED LENDING</small>
-<p style="margin:20px 0 8px;font-weight:bold;font-size:18px">Who are you?</p>
-<p style="color:#666;font-size:13px;margin:0 0 16px">Choose to open the calculator</p>
-<button type="button" onclick="openGate('borrower')" style="background:#00a86b;color:#fff;margin-bottom:10px">I'm a Borrower</button>
-<button type="button" onclick="openGate('lender')" style="background:#ffaa00;color:#000">I'm a Lender</button>
-</div>
-</div>
-<div class="card" id="logoCard" style="text-align:center;display:none">
+<body>
+
+<div class="card" style="text-align:center">
   <div class="logo-header">
     <img id="appLogo" src="" alt="Company logo" style="display:none">
     <div id="brandText" class="brand">DonReb <span>KwikCash</span></div>
@@ -119,8 +110,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
   <p id="lateHint" style="color:#d32f2f;font-weight:bold">No Late Fee - 0 Days Late</p>
   <br>
   <button type="button" class="btn-calc" id="calcBtn">CALCULATE NOW</button>
-  <button type="button" class="btn-share" id="shareBtn" style="margin-top:10px">SHARE TO LENDER - COPY LINK</button>
-  <p class="hint" style="text-align:center;margin:8px 0 0">Tap this AFTER filling details. Send the copied link to lender - your details will stay in the link.</p>
 </div>
 
 <div class="card result">
@@ -137,7 +126,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
   <label>Lender Representative Full Name</label><input id="lName" value="Eva R. Lopez">
   <label>Lender Address</label>
   <textarea id="lAddress">Blk.9 - Lot 30 Carmel Village Phase 2, Brgy Barandal, Calamba City, Laguna, 4027</textarea>
-  <label>Lender Phone</label><input id="lPhone" value="09985624893">
+  <label>Lender Phone</label><input id="lPhone" placeholder="09985624893 ">
   <label>Contract Date</label><input id="contractDate" type="date">
   <label>Additional Terms</label>
   <textarea id="extraTerms">Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
@@ -187,11 +176,19 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
 
 <script>
 'use strict';
+
+/*
+  IMPORTANT:
+  This PIN is a basic client-side convenience lock, not secure authentication.
+  Anyone who can inspect this public HTML file can discover/bypass it.
+  Use server-side authentication for real confidentiality.
+*/
 var LENDER_PIN = "1027";
 var role = "borrower";
 var isUnlocked = false;
 var logoData = "";
 var lastCalc = {};
+
 function el(id){ return document.getElementById(id); }
 function fmt(n){
   return (Number(n)||0).toLocaleString('en-PH',{
@@ -223,9 +220,12 @@ function paydayText(v){
 function getIDDisplay(){
   return el('bIDType').value+' - '+(el('bID').value.trim() || '-');
 }
+
+/* Return the next scheduled payment dates, starting today if it is a payday. */
 function getPaymentDates(count, payday){
   var dates=[], today=new Date();
   today.setHours(0,0,0,0);
+
   if(payday==='15th30th'){
     var cursor=new Date(today.getFullYear(), today.getMonth(), 1);
     for(var i=0;i<count;i++){
@@ -255,19 +255,11 @@ function getPaymentDates(count, payday){
   }
   return dates.slice(0,count);
 }
-function openGate(who){
-  document.getElementById('gateScreen').style.display='none';
-  setRole(who);
-  if(who==='lender'){
-    document.getElementById('logoCard').style.display='block';
-  } else {
-    document.getElementById('logoCard').style.display='none';
-  }
-}
+
 function setRole(newRole){
-  el('logoCard').style.display = (newRole==='lender' ? 'block' : 'none');
   role=newRole;
   if(role!=='lender') isUnlocked=false;
+
   el('btnBorrower').classList.toggle('active', role==='borrower');
   el('btnLender').classList.toggle('active', role==='lender');
   el('lenderBox').style.display=role==='lender'?'block':'none';
@@ -276,25 +268,34 @@ function setRole(newRole){
   applyLock();
   calc();
 }
+
 function applyLock(){
   var lenderCanEdit=(role==='lender' && isUnlocked);
+
+  /* Lender details remain VISIBLE to borrower, but every field is disabled. */
   ['lName','lAddress','lPhone','contractDate','extraTerms'].forEach(function(id){
     el(id).disabled=!lenderCanEdit;
   });
+
+  /* Rate and late-fee controls are lender-only. */
   ['rate','lateFee','daysLate'].forEach(function(id){
     el(id).disabled=!lenderCanEdit;
   });
+
   el('rateHint').innerText=lenderCanEdit ?
     'UNLOCKED - Lender can edit the interest rate' :
     'LOCKED - Only lender with PIN can edit';
   el('rateHint').style.color=lenderCanEdit?'green':'red';
+
   el('lenderEditHint').innerText=lenderCanEdit ?
     'UNLOCKED - Lender can edit these details.' :
     'READ ONLY - Lender details are visible but cannot be edited.';
   el('lenderEditHint').style.color=lenderCanEdit?'green':'red';
+
   el('lockMsg').innerText=lenderCanEdit ?
     'UNLOCKED - Lender can edit details, rate and save PDF' :
     'LOCKED - Lender PIN required to edit and save PDF';
+
   var canSave=lenderCanEdit;
   el('pdfBtn').disabled=!canSave;
   el('pdfBtn').innerText=canSave ?
@@ -304,10 +305,13 @@ function applyLock(){
     'Unlocked - Lender can save the contract PDF now' :
     'Locked - Lender PIN required to save PDF';
   el('pdfHint').style.color=canSave?'green':'red';
+
+  /* Borrower may edit borrower and loan amount/duration/schedule fields. */
   ['bName','bAddress','bIDType','bID','bPhone','amount','months','payday','itype'].forEach(function(id){
     el(id).disabled=false;
   });
 }
+
 function unlockRate(){
   if(role!=='lender'){
     alert('Select Lender mode first.');
@@ -324,17 +328,22 @@ function unlockRate(){
     alert('Wrong PIN. Please try again.');
   }
 }
+
 function applyPaymentRule(){
   var payday=el('payday').value;
   var rateInput=el('rate');
   var lateFeeInput=el('lateFee');
   var daysLate=Math.max(0,parseInt(el('daysLate').value,10)||0);
+
+  /* Preserve the original automatic rate rule unless lender has unlocked
+     and deliberately edits the rate after choosing the schedule. */
   if(payday==='end'){
     if(!rateInput.dataset.manual || rateInput.dataset.lastPayday!==payday) rateInput.value='7';
   }else{
     if(!rateInput.dataset.manual || rateInput.dataset.lastPayday!==payday) rateInput.value='6';
   }
   rateInput.dataset.lastPayday=payday;
+
   if(daysLate>5){
     lateFeeInput.value='2.5';
     el('lateHint').innerText='Late! '+daysLate+' days late - 2.5% Late Fee APPLIED';
@@ -343,11 +352,13 @@ function applyPaymentRule(){
     el('lateHint').innerText='No Late Fee - '+daysLate+' Days Late (Grace: 5 days)';
     el('lateHint').style.color='green';
   }
+
   var canEdit=(role==='lender' && isUnlocked);
   rateInput.disabled=!canEdit;
   lateFeeInput.disabled=!canEdit;
   el('daysLate').disabled=!canEdit;
 }
+
 function updateContract(){
   el('cLenderName').innerText=el('lName').value.trim()||'-';
   el('cLenderSign').innerText=el('lName').value.trim()||'-';
@@ -359,13 +370,16 @@ function updateContract(){
   el('cBorrowerID').innerText=getIDDisplay();
   el('cBorrowerPhone').innerText=el('bPhone').value.trim()||'-';
   el('cExtra').innerText=el('extraTerms').value.trim()||'-';
+
   var d=el('contractDate').value;
   var ds=d ? displayDate(new Date(d+'T00:00:00')) : displayDate(new Date());
   el('cDate').innerText=ds;
   el('cDate2').innerText=ds;
 }
+
 function calc(){
   applyPaymentRule();
+
   var amt=Math.max(0,parseFloat(el('amount').value)||0);
   var months=Math.max(0,parseInt(el('months').value,10)||0);
   var monthlyRate=Math.max(0,parseFloat(el('rate').value)||0);
@@ -373,12 +387,14 @@ function calc(){
   var itype=el('itype').value;
   var lateFee=Math.max(0,parseFloat(el('lateFee').value)||0);
   var daysLate=Math.max(0,parseInt(el('daysLate').value,10)||0);
+
   var totalPayments=payday==='15th30th'?months*2:
                     payday==='weekly'?Math.floor(months*52/12):months;
   var paymentsPerMonth=payday==='15th30th'?2:
                        payday==='weekly'?52/12:1;
   var periodRate=(monthlyRate/100)/paymentsPerMonth;
   var pay=0, interestTotal=0;
+
   if(totalPayments>0){
     if(itype==='amortized'){
       if(periodRate>0){
@@ -393,11 +409,13 @@ function calc(){
       pay=(amt+interestTotal)/totalPayments;
     }
   }
+
   var baseTotal=pay*totalPayments;
   var lateAmt=(daysLate>5)?amt*(lateFee/100):0;
   var total=baseTotal+lateAmt;
   var dates=getPaymentDates(totalPayments,payday);
   var balance=amt, scheduleHTML='', scheduleText='';
+
   for(var i=0;i<totalPayments;i++){
     var date=dates[i] || new Date();
     var ds=displayDate(date,{month:'short',day:'numeric',year:'numeric'});
@@ -405,9 +423,11 @@ function calc(){
     var principalPaid=Math.max(0,pay-periodInterest);
     balance=Math.max(0,balance-principalPaid);
     if(i===totalPayments-1 && itype==='amortized') balance=0;
+
     scheduleHTML+='<tr><td>#'+(i+1)+' '+esc(ds)+'</td><td>P '+fmt(pay)+'</td><td>P '+fmt(balance)+'</td></tr>';
     scheduleText+='#'+(i+1)+' '+esc(ds)+' - P '+fmt(pay)+'<br>';
   }
+
   el('payEach').innerText='Pay Each Payday: P '+fmt(pay);
   el('totalPay').innerText='Total Paydays: '+totalPayments+' | Rate: '+monthlyRate+'% per MONTH';
   el('totalInt').innerText='Total Interest: P '+fmt(interestTotal);
@@ -415,6 +435,7 @@ function calc(){
   el('lateInfo').innerText=daysLate>5 ?
     'Late Fee ('+lateFee+'%): P '+fmt(lateAmt)+' - '+daysLate+' days late' :
     'No Late Fee (Grace 5 days)';
+
   el('cAmount').innerText=fmt(amt);
   el('cRate').innerText=monthlyRate;
   el('cMonths').innerText=months;
@@ -430,14 +451,17 @@ function calc(){
   el('cItype').innerText=itype==='simple'?'Simple Interest':'Amortized';
   el('schedule').innerHTML=scheduleHTML;
   el('cSchedule').innerHTML=scheduleText||'-';
+
   lastCalc={
     amt:amt, months:months, rate:monthlyRate, pay:pay,
     total:total, interest:interestTotal, totalPayments:totalPayments,
     lateFee:lateFee, daysLate:daysLate, lateAmt:lateAmt,
     payday:payday, itype:itype, scheduleHTML:scheduleText
   };
+
   updateContract();
 }
+
 function loadLogo(){
   try{logoData=localStorage.getItem('donreb_logo')||'';}catch(e){logoData='';}
   if(logoData){
@@ -465,45 +489,7 @@ function uploadLogo(file){
   };
   reader.readAsDataURL(file);
 }
-function loadFromURL(){
-  try{
-    var q=new URLSearchParams(window.location.search);
-    if(!q.toString()) return;
-    if(q.get('bName')) el('bName').value=q.get('bName');
-    if(q.get('bAddress')) el('bAddress').value=q.get('bAddress');
-    if(q.get('bIDType')) el('bIDType').value=q.get('bIDType');
-    if(q.get('bID')) el('bID').value=q.get('bID');
-    if(q.get('bPhone')) el('bPhone').value=q.get('bPhone');
-    if(q.get('amount')) el('amount').value=q.get('amount');
-    if(q.get('months')) el('months').value=q.get('months');
-    if(q.get('payday')) el('payday').value=q.get('payday');
-    if(q.get('extra')) el('extraTerms').value=q.get('extra');
-    if(q.get('cdate')) el('contractDate').value=q.get('cdate');
-  }catch(e){}
-}
-function shareToLender(){
-  calc();
-  var p=new URLSearchParams();
-  p.set('bName',el('bName').value.trim());
-  p.set('bAddress',el('bAddress').value.trim());
-  p.set('bIDType',el('bIDType').value);
-  p.set('bID',el('bID').value.trim());
-  p.set('bPhone',el('bPhone').value.trim());
-  p.set('amount',el('amount').value);
-  p.set('months',el('months').value);
-  p.set('payday',el('payday').value);
-  p.set('extra',el('extraTerms').value.trim());
-  p.set('cdate',el('contractDate').value);
-  var base=window.location.href.split('?')[0];
-  var link=base+'?'+p.toString();
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(link).then(function(){
-      alert('Link copied! Send it to lender on Messenger. Your details are inside the link.');
-    }).catch(function(){ prompt('Copy this link and send to lender:',link); });
-  }else{
-    prompt('Copy this link and send to lender:',link);
-  }
-}
+
 function savePDF(){
   if(role!=='lender' || !isUnlocked){
     alert('Only the lender with the correct PIN can save the PDF.');
@@ -511,6 +497,7 @@ function savePDF(){
   }
   calc();
   updateContract();
+
   var c=lastCalc;
   var bName=el('bName').value.trim()||'-';
   var bAddr=el('bAddress').value.trim()||'-';
@@ -522,13 +509,16 @@ function savePDF(){
   var extra=el('extraTerms').value.trim()||'-';
   var d=el('contractDate').value;
   var ds=d?displayDate(new Date(d+'T00:00:00')):displayDate(new Date());
+
   var logoHTML=logoData ?
     '<div style="text-align:center"><img src="'+logoData+'" style="max-width:280px;width:100%"></div>' :
     '<div style="text-align:center;font-size:28px;font-weight:900;color:#0a4d2e">DonReb <span style="color:#d4a017">KwikCash</span></div><p style="text-align:center;font-size:11px;letter-spacing:2px;color:#666">FAST - EASY - TRUSTED LENDING</p>';
+
   var pdf='<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Loan Contract - '+esc(bName)+'</title><style>'+
     'body{font-family:Arial,sans-serif;padding:24px;line-height:1.65;color:#111}h2{text-align:center}.sig{display:flex;gap:30px;margin-top:45px}.sig div{flex:1;border-top:1px solid #000;text-align:center;padding-top:5px}'+
     '@media print{body{padding:10mm}}@media(max-width:520px){body{padding:12px}.sig{gap:15px}}'+
     '</style></head><body>';
+
   pdf+=logoHTML+'<hr style="border:1px solid #d4a017"><h2>LOAN AGREEMENT</h2><p style="text-align:center">Made on <b>'+esc(ds)+'</b></p>';
   pdf+='<p><b>LENDER:</b><br>Name: '+esc(lName)+'<br>Address: '+esc(lAddr)+'<br>Phone: '+esc(lPhone)+'</p>';
   pdf+='<p><b>BORROWER:</b><br>Name: '+esc(bName)+'<br>Address: '+esc(bAddr)+'<br>Valid ID: '+esc(bID)+'<br>Phone: '+esc(bPhone)+'</p>';
@@ -544,6 +534,7 @@ function savePDF(){
   pdf+='<div class="sig"><div>LENDER<br><br><b>'+esc(lName)+'</b><br>Signature</div><div>BORROWER<br><br><b>'+esc(bName)+'</b><br>Signature</div></div>';
   pdf+='<p style="text-align:center;font-size:12px;margin-top:24px">Date: '+esc(ds)+' | Witness: ______________________</p>';
   pdf+='<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script></body></html>';
+
   var win=window.open('','_blank');
   if(!win){
     alert('Popup blocked. Allow popups for this website, then tap Save PDF again.');
@@ -553,14 +544,15 @@ function savePDF(){
   win.document.write(pdf);
   win.document.close();
 }
+
 function attachEvents(){
   el('btnBorrower').addEventListener('click',function(){setRole('borrower');});
   el('btnLender').addEventListener('click',function(){setRole('lender');});
   el('unlockBtn').addEventListener('click',unlockRate);
   el('calcBtn').addEventListener('click',calc);
-  el('shareBtn').addEventListener('click',shareToLender);
   el('pdfBtn').addEventListener('click',savePDF);
   el('logoUpload').addEventListener('change',function(e){uploadLogo(e.target.files[0]);});
+
   ['bName','bAddress','bIDType','bID','bPhone','lName','lAddress','lPhone','contractDate','extraTerms']
     .forEach(function(id){el(id).addEventListener('input',updateContract);});
   ['amount','months','rate','payday','itype','lateFee','daysLate']
@@ -574,17 +566,18 @@ function attachEvents(){
         calc();
       });
     });
+
   el('payday').addEventListener('change',function(){
     el('rate').dataset.manual='';
     el('rate').dataset.lastPayday='';
     calc();
   });
 }
+
 (function init(){
   el('contractDate').value=localDateValue(new Date());
   attachEvents();
   loadLogo();
-  loadFromURL();
   setRole('borrower');
   calc();
 })();
