@@ -344,9 +344,9 @@ function applyPaymentRule(){
   }
   rateInput.dataset.lastPayday=payday;
 
-  if(daysLate>2){
+  if(daysLate>5){
     lateFeeInput.value='2.5';
-    el('lateHint').innerText='Late! '+daysLate+' days late - 3% Late Fee APPLIED';
+    el('lateHint').innerText='Late! '+daysLate+' days late - 2.5% Late Fee APPLIED';
     el('lateHint').style.color='#d32f2f';
   }else{
     el('lateHint').innerText='No Late Fee - '+daysLate+' Days Late (Grace: 2 days)';
