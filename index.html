@@ -77,16 +77,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
   <b>Borrower Details - Editable</b>
   <label>Borrower Full Name</label><input id="bName" value="Juan Dela Cruz">
   <label>Borrower Address</label><textarea id="bAddress">Barangay, City, Philippines</textarea>
-  <label>Valid ID Type - Select One</label>
+  <label>ATM CARD Linked to payroll - Select One</label>
   <select id="bIDType">
-    <option value="UMID" selected>UMID</option>
-    <option value="PRC ID">PRC ID</option>
-    <option value="PASSPORT">PASSPORT</option>
-    <option value="Driver's License">Driver's License</option>
-    <option value="National ID">National ID</option>
-    <option value="MARINA SID">MARINA SID</option>
+    <option value="BPI" selected>BPI</option>
+    <option value="BDO">BDO </option>
+    <option value="PNB">PNB</option>
+    <option value="LAND BANK/TONIK">LAND BANK/TONIK</option>
+    <option value="METRO BANK">METRO BANK</option>
+    <option value="RCBC">RCBC</option>
+    <option value="China Bank">China Bank</option>
+<option value="Union Bank">Union Bank</option>
   </select>
-  <label>Valid ID Number</label><input id="bID" placeholder="Enter ID Number">
+  <label>ATM Card Number</label><input id="bID" placeholder="Enter ID Number">
   <label>Borrower Phone / Messenger</label><input id="bPhone" placeholder="0917...">
   <label>Loan Amount PHP</label><input id="amount" type="number" min="0" step="0.01" value="5000">
   <label>Months - Contract Duration</label><input id="months" type="number" min="1" step="1" value="4">
@@ -109,7 +111,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
   <input id="daysLate" type="number" min="0" step="1" value="0">
   <p id="lateHint" style="color:#d32f2f;font-weight:bold">No Late Fee - 0 Days Late</p>
   <br>
-  <button type="button" class="btn-calc" id="calcBtn">CALCULATE NOW</button>
+  <button type="button" class="btn-calc" id="calcBtn">YOUR PAYMENT</button>
 </div>
 
 <div class="card result">
@@ -126,7 +128,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
   <label>Lender Representative Full Name</label><input id="lName" value="Eva R. Lopez">
   <label>Lender Address</label>
   <textarea id="lAddress">Blk.9 - Lot 30 Carmel Village Phase 2, Brgy Barandal, Calamba City, Laguna, 4027</textarea>
-  <label>Lender Phone</label><input id="lPhone" value ="09985624893 ">
+  <label>Lender Phone</label><input id="lPhone" value="09985624893">
   <label>Contract Date</label><input id="contractDate" type="date">
   <label>Additional Terms</label>
   <textarea id="extraTerms">Borrower agrees to pay on time. Late payment will have late fee as agreed.</textarea>
@@ -157,7 +159,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;
     <h2>LOAN AGREEMENT</h2>
     <p style="text-align:center;font-size:12px">Made on <b><span id="cDate">-</span></b> between:</p>
     <p><b>LENDER:</b><br>Name: <span id="cLenderName">-</span><br>Address: <span id="cLenderAddr">-</span><br>Phone: <span id="cLenderPhone">-</span></p>
-    <p><b>BORROWER:</b><br>Name: <span id="cBorrowerName">-</span><br>Address: <span id="cBorrowerAddr">-</span><br>Valid ID: <span id="cBorrowerID">-</span><br>Phone: <span id="cBorrowerPhone">-</span></p>
+    <p><b>BORROWER:</b><br>Name: <span id="cBorrowerName">-</span><br>Address: <span id="cBorrowerAddr">-</span><br>ATM Card: <span id="cBorrowerID">-</span><br>Phone: <span id="cBorrowerPhone">-</span></p>
     <p><b>1. LOAN AMOUNT:</b> Borrower received <b>P <span id="cAmount">0.00</span></b> from Lender.</p>
     <p><b>2. INTEREST:</b> <b><span id="cRate">0</span>% per MONTH</b>, <span id="cItype">Simple Interest</span></p>
     <p><b>3. DURATION:</b> <b><span id="cMonths">0</span> months</b>, Payday: <b><span id="cPayday">-</span></b></p>
@@ -521,7 +523,7 @@ function savePDF(){
 
   pdf+=logoHTML+'<hr style="border:1px solid #d4a017"><h2>LOAN AGREEMENT</h2><p style="text-align:center">Made on <b>'+esc(ds)+'</b></p>';
   pdf+='<p><b>LENDER:</b><br>Name: '+esc(lName)+'<br>Address: '+esc(lAddr)+'<br>Phone: '+esc(lPhone)+'</p>';
-  pdf+='<p><b>BORROWER:</b><br>Name: '+esc(bName)+'<br>Address: '+esc(bAddr)+'<br>Valid ID: '+esc(bID)+'<br>Phone: '+esc(bPhone)+'</p>';
+  pdf+='<p><b>BORROWER:</b><br>Name: '+esc(bName)+'<br>Address: '+esc(bAddr)+'<br>ATM Card: '+esc(bID)+'<br>Phone: '+esc(bPhone)+'</p>';
   pdf+='<p><b>1. LOAN AMOUNT:</b> Borrower received <b>P '+fmt(c.amt)+'</b> from Lender.</p>';
   pdf+='<p><b>2. INTEREST:</b> <b>'+esc(c.rate)+'% per MONTH</b>, '+(c.itype==='simple'?'Simple Interest':'Amortized')+'</p>';
   pdf+='<p><b>3. DURATION:</b> <b>'+esc(c.months)+' months</b>, Payday: <b>'+esc(paydayText(c.payday))+'</b></p>';
